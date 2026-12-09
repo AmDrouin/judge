@@ -28,10 +28,10 @@ FR:
 ## Decision
 
 EN:
-Code, commits, branches, pull requests and the README are written in English. ADRs are written in English with a French version under each section. The app's user interface is French first. My personal learning journal (`docs/journal.md`) may stay in French.
+Code, commits, branches, pull requests and the README are written in English. ADRs are written in English with a French version under each section. The app's user interface is French first. My personal learning journal (`docs/journal.md`) may stay in French. The README also has a French version (README.fr.md)
 
 FR:
-Le code, les commits, les branches, les pull requests et le README sont écrits en anglais. Les ADR sont écrits en anglais, avec une version française sous chaque section. L'interface de l'application est d'abord en français. Mon journal d'apprentissage personnel (`docs/journal.md`) peut rester en français.
+Le code, les commits, les branches, les pull requests et le README sont écrits en anglais. Les ADR sont écrits en anglais, avec une version française sous chaque section. L'interface de l'application est d'abord en français. Mon journal d'apprentissage personnel (`docs/journal.md`) peut rester en français. Le README a aussi une version en francais.
 
 ## Consequences
 
