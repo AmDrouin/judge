@@ -36,7 +36,7 @@ pnpm build
 
 ## Feuille de route
 
-L'avancement est suivi sur le [GitHub Project](https://github.com/users/AmDrouin/projects/NUMBER).
+L'avancement est suivi sur le [GitHub Project](https://github.com/users/AmDrouin/projects/9).
 
 - [ ] Phase 0 — Fondations
 - [ ] Phase 1 — MVP social
