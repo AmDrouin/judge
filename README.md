@@ -36,7 +36,7 @@ pnpm build
 
 ## Roadmap
 
-Progress is tracked on the [GitHub Project](https://github.com/users/AmDrouin/projects/NUMBER).
+Progress is tracked on the [GitHub Project](https://github.com/users/AmDrouin/projects/9).
 
 - [ ] Phase 0 — Foundations
 - [ ] Phase 1 — Social MVP
