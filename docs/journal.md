@@ -22,3 +22,21 @@
     - pnpm-workspace.yaml` déclare les paquets du monorepo. Sans lui, pnpm et Turborepo ne voient que la racine
     - `^build` : construire d'abord les paquets dont on dépend 
 - Squash merge : une PR = un commit sur `main`, nommé d'après le titre de la PR
+
+
+## Phase 0 — Étape 2 : squelette de l'API NestJS (09/12 → 10/12/2026)
+
+### Fait
+
+Changement de TS 7 vers 6 pour compatibilité avec NestJS (https://docs.nestjs.com/cli/usages)
+
+Connexion du monorepo à l'API
+
+Injection de dépendances
+
+### Appris
+
+Comment fonctionne NestJS, les decorateurs, les modules, controleurs et providers. **Fiche sur Notion**
+
+
+
