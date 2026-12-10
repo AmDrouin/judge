@@ -3,9 +3,8 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { validateEnv } from './config/env.js';
+import { validateEnv, type Env } from './config/env.js';
 import { LoggerModule } from 'nestjs-pino';
-import { Env } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
 
 @Module({
@@ -14,8 +13,7 @@ import { HealthController } from './health/health.controller.js';
     LoggerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => {
-        const isProd =
-          config.get('NODE_ENV', { infer: true }) === 'production';
+        const isProd = config.get('NODE_ENV', { infer: true }) === 'production';
         return {
           pinoHttp: {
             genReqId: (req) => {
