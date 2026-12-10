@@ -6,16 +6,16 @@ import { randomUUID } from 'node:crypto';
 import { validateEnv } from './config/env.js';
 import { LoggerModule } from 'nestjs-pino';
 import { Env } from './config/env.js';
-import { HealthController } from './config/health/health.controller.js';
+import { HealthController } from './health/health.controller.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     LoggerModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
+      useFactory: (config: ConfigService<Env, true>) => {
         const isProd =
-          config.get<ConfigService<Env, true>>('NODE_ENV', { infer: true }) === 'production';
+          config.get('NODE_ENV', { infer: true }) === 'production';
         return {
           pinoHttp: {
             genReqId: (req) => {
