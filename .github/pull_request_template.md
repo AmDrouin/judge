@@ -14,3 +14,5 @@
 - [ ] Migration reviewed (if applicable)
 - [ ] ADR written (if structural decision)
 - [ ] Journal updated (end of step)
+- [ ] Fix
+- [ ] Chore
