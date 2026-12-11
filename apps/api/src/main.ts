@@ -14,7 +14,7 @@ async function bootstrap() {
   //Swagger to see all API route on /api
   const configSwagger = new DocumentBuilder()
     .setTitle('API Judge')
-    .setDescription("Here you can find all API routes available around Judge.")
+    .setDescription('Here you can find all API routes available around Judge.')
     .setVersion('1.0')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, configSwagger);
