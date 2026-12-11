@@ -12,12 +12,6 @@
 - Depot GitHub protégé par un ruleset
 - Roadmap GitHub avec jalons, issues et Project
 
-### Bloqué / erreurs
-
-- Mauvaise configuration de GitHub
-- Tentative de commits directement sur le main
-- `pnpm add -w` refusé : `pnpm-workspace.yaml` n'existait pas encore → créer le fichier d'abord
-
 ### Appris
 
 - Ce qu'est Turborepo (un orchestrateur en Rust), en quoi il optimise le build - **Fiche sur Notion**
@@ -27,16 +21,24 @@
   - `^build` : construire d'abord les paquets dont on dépend
 - Squash merge : une PR = un commit sur `main`, nommé d'après le titre de la PR
 
-## Phase 0 — Étape 2 : squelette de l'API NestJS (09/12 → 10/12/2026)
+---
+
+## Phase 0 — Étape 2 : squelette de l'API NestJS (09/12 → 11/12/2026)
 
 ### Fait
 
-Changement de TS 7 vers 6 pour compatibilité avec NestJS (https://docs.nestjs.com/cli/usages)
-
-Connexion du monorepo à l'API
-
-Injection de dépendances
+- Changement de TS 7 vers 6 pour compatibilité avec NestJS (https://docs.nestjs.com/cli/usages)
+- Connexion du monorepo à l'API
+- Configuration avec les variables d'env qui sont validées par Zod au démarrage (#28)
+- Logs ave Pino en Json et un id par requete
+- Routes `GET /health` et `GET /ready` (#28, #29)
+- API Documentation disponible en localhost/api (#30)
+- Tests : unitaires sur la config, API sur `/health` et `/ready` (#31)
 
 ### Appris
 
-Comment fonctionne NestJS, les decorateurs, les modules, controleurs et providers. **Fiche sur Notion**
+- Comment fonctionne NestJS, les decorateurs, les modules, controleurs et providers. **Fiche sur Notion**
+- Difference entre /health et /ready
+- Comment faire des tests unitaires avec Vitest et des test d'API
+
+---
