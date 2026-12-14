@@ -48,7 +48,6 @@
 ### Fait
 
 - Exercices dans le lab : app Next `watchlist-web` qui appelle le `/health` de la watchlist, bouton « Vu », tokens et barre de navigation
-- Front de Judge (`apps/web`) écrit par Claude, relu par moi : choix de passer vite sur le front (#33)
 - Accueil rendu côté serveur qui affiche « API OK » / « API KO »
 - Tokens de la maquette (fond #121318, accent #F0A43C, Space Grotesk + Inter) et barre de navigation en pilule à 5 entrées
 - Schéma `/health` partagé dans `@judge/shared`, utilisé par l'API et le front
