@@ -22,7 +22,10 @@ export function EntryCard({ entry, showFilm = true }: { entry: JournalEntry; sho
           <span className="text-muted">· {formatShort(entry.watchedOn)}</span>
         </div>
         {showFilm && (
-          <Link href={`/films/${entry.film.id}`} className="mt-2 block font-display text-lg leading-tight font-semibold">
+          <Link
+            href={`/films/${entry.film.id}`}
+            className="mt-2 block font-display text-lg leading-tight font-semibold"
+          >
             {entry.film.title}
           </Link>
         )}

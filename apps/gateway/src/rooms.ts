@@ -22,7 +22,7 @@ export class RoomRegistry {
   }
 
   disconnect(client: Client) {
-    for (const id of [...client.rooms.keys()]) this.leave(client, id);
+    for (const id of Array.from(client.rooms.keys())) this.leave(client, id);
     this.byUser.get(client.userId)?.delete(client);
     if (this.byUser.get(client.userId)?.size === 0) this.byUser.delete(client.userId);
   }
@@ -49,7 +49,8 @@ export class RoomRegistry {
 
   private presence(conversationId: string) {
     const count = this.count(conversationId);
-    for (const c of this.byRoom.get(conversationId) ?? []) c.send({ type: 'presence', conversationId, count });
+    for (const c of this.byRoom.get(conversationId) ?? [])
+      c.send({ type: 'presence', conversationId, count });
   }
 
   /** Delivers a new message, masking spoilers for members who have not seen the film. */

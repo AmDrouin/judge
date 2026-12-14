@@ -20,7 +20,11 @@ export class CatalogService {
   async search(q: string, limit = 20): Promise<FilmSummary[]> {
     const term = q.trim();
     if (!term) {
-      return this.db.select(filmSummaryColumns).from(film).orderBy(sql`${film.releaseDate} desc nulls last`).limit(limit);
+      return this.db
+        .select(filmSummaryColumns)
+        .from(film)
+        .orderBy(sql`${film.releaseDate} desc nulls last`)
+        .limit(limit);
     }
     const like = `%${term}%`;
     return this.db
@@ -39,7 +43,12 @@ export class CatalogService {
 
     const [credits, [stats], viewerState] = await Promise.all([
       this.db
-        .select({ personId: person.id, name: person.name, role: credit.role, character: credit.character })
+        .select({
+          personId: person.id,
+          name: person.name,
+          role: credit.role,
+          character: credit.character,
+        })
         .from(credit)
         .innerJoin(person, eq(person.id, credit.personId))
         .where(eq(credit.filmId, id))
@@ -69,7 +78,8 @@ export class CatalogService {
       credits,
       stats: {
         entries: stats!.entries,
-        averageRating: stats!.averageRating === null ? null : Math.round(Number(stats!.averageRating) * 10) / 10,
+        averageRating:
+          stats!.averageRating === null ? null : Math.round(Number(stats!.averageRating) * 10) / 10,
       },
       viewer: viewerId
         ? {

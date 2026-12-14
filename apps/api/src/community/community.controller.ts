@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import {
   createClubSchema,
   createMessageSchema,
@@ -36,12 +47,18 @@ export class CommunityController {
   }
 
   @Get('conversations/:id')
-  conversation(@Param('id', ParseUUIDPipe) id: string, @CurrentViewer() viewer: Viewer | null): Promise<Conversation> {
+  conversation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentViewer() viewer: Viewer | null,
+  ): Promise<Conversation> {
     return this.community.get(id, viewer?.id ?? null);
   }
 
   @Get('conversations/:id/messages')
-  messages(@Param('id', ParseUUIDPipe) id: string, @CurrentViewer() viewer: Viewer | null): Promise<Message[]> {
+  messages(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentViewer() viewer: Viewer | null,
+  ): Promise<Message[]> {
     return this.community.messages(id, viewer?.id ?? null);
   }
 
@@ -58,7 +75,10 @@ export class CommunityController {
   /** Called by the WebSocket gateway (with the member's cookie) before joining a room. */
   @Get('conversations/:id/realtime-ticket')
   @Authenticated()
-  ticket(@Param('id', ParseUUIDPipe) id: string, @CurrentViewer() viewer: Viewer): Promise<RealtimeTicket> {
+  ticket(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentViewer() viewer: Viewer,
+  ): Promise<RealtimeTicket> {
     return this.community.realtimeTicket(id, viewer.id);
   }
 
@@ -71,7 +91,10 @@ export class CommunityController {
   @Post('clubs')
   @Authenticated()
   @UseGuards(PlusGuard)
-  createClub(@CurrentViewer() viewer: Viewer, @Body(new ZodPipe(createClubSchema)) body: z.output<typeof createClubSchema>) {
+  createClub(
+    @CurrentViewer() viewer: Viewer,
+    @Body(new ZodPipe(createClubSchema)) body: z.output<typeof createClubSchema>,
+  ) {
     return this.community.createClub(viewer.id, body);
   }
 

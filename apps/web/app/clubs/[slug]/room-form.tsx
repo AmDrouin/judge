@@ -26,7 +26,13 @@ export function RoomForm({ slug, films }: { slug: string; films: FilmSummary[] }
           </option>
         ))}
       </select>
-      <input name="title" required minLength={3} placeholder="Titre de la séance" className={inputClass} />
+      <input
+        name="title"
+        required
+        minLength={3}
+        placeholder="Titre de la séance"
+        className={inputClass}
+      />
       <label className="block text-sm text-muted">
         Ouverture
         <input type="datetime-local" name="opensAt" required className={`${inputClass} mt-1`} />

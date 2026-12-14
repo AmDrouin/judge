@@ -1,0 +1,27 @@
+# Runs the Drizzle migrations on every rollout, after the database (wave -2)
+# and before the apps (wave 0). Plain `helm install` runs it as a post-install
+# hook instead (pre-install would run before the in-cluster database exists).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate-{{ .Values.image.tag | trunc 12 | lower }}
+  labels:
+    {{- include "judge.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: '-1'
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    helm.sh/hook: post-install,pre-upgrade
+    helm.sh/hook-weight: '1'
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: {{ include "judge.image" (dict "root" . "name" "migrate") }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.existingSecret }}

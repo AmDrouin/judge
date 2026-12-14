@@ -13,7 +13,10 @@ import { httpMetrics } from './observability/metrics.js';
 /** Builds the HTTP app. Shared by `main` and the e2e tests. */
 export async function createApp() {
   // Better Auth reads the raw body itself: Nest's JSON parser is added after it.
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true, bodyParser: false });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+    bodyParser: false,
+  });
   app.useLogger(app.get(Logger));
   app.enableShutdownHooks();
 
@@ -25,7 +28,9 @@ export async function createApp() {
   //Swagger to see all API route on /api
   const configSwagger = new DocumentBuilder()
     .setTitle('API Judge')
-    .setDescription('Here you can find all API routes available around Judge. Auth routes live under /auth (Better Auth).')
+    .setDescription(
+      'Here you can find all API routes available around Judge. Auth routes live under /auth (Better Auth).',
+    )
     .setVersion('1.0')
     .addCookieAuth('better-auth.session_token')
     .build();

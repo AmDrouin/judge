@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { conversationSchema, feedPageSchema, filmDetailSchema, recommendationSchema } from '@judge/shared';
+import {
+  conversationSchema,
+  feedPageSchema,
+  filmDetailSchema,
+  recommendationSchema,
+} from '@judge/shared';
 import { z } from 'zod';
 import { EntryCard } from '@/components/entry-card';
 import { FilmRow } from '@/components/film-row';
@@ -47,7 +52,11 @@ async function Film({ params, searchParams }: PageProps<'/films/[id]'>) {
           <Poster film={film} size="lg" />
           <h1 className="mt-6 font-display text-3xl leading-tight font-semibold">{film.title}</h1>
           <p className="mt-2 text-sm text-muted">
-            {[year(film.releaseDate), film.runtimeMinutes && `${film.runtimeMinutes} min`, directors.map((d) => d.name).join(', ')]
+            {[
+              year(film.releaseDate),
+              film.runtimeMinutes && `${film.runtimeMinutes} min`,
+              directors.map((d) => d.name).join(', '),
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>
@@ -60,7 +69,11 @@ async function Film({ params, searchParams }: PageProps<'/films/[id]'>) {
             <span className="ml-2 text-muted">{film.stats.entries} entrées au journal</span>
           </p>
         </div>
-        {sp.logged && <p className="mt-6 rounded-2xl bg-accent/15 px-4 py-3 text-center text-sm text-accent">Ajouté à ton journal ✓</p>}
+        {sp.logged && (
+          <p className="mt-6 rounded-2xl bg-accent/15 px-4 py-3 text-center text-sm text-accent">
+            Ajouté à ton journal ✓
+          </p>
+        )}
         <div className="mt-6 flex justify-center gap-3">
           {film.viewer ? (
             <>
@@ -94,7 +107,9 @@ async function Film({ params, searchParams }: PageProps<'/films/[id]'>) {
 
       {tab === 'apercu' && (
         <>
-          {upcoming && <p className="mb-4 text-sm text-accent">Sortie le {formatDate(film.releaseDate!)}</p>}
+          {upcoming && (
+            <p className="mb-4 text-sm text-accent">Sortie le {formatDate(film.releaseDate!)}</p>
+          )}
           <p className="leading-relaxed text-text/90">{film.overview}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {film.genres.map((g) => (
@@ -116,9 +131,14 @@ async function Film({ params, searchParams }: PageProps<'/films/[id]'>) {
         <ul className="space-y-4">
           {film.credits.map((c) => (
             <li key={`${c.personId}-${c.role}`}>
-              <Link href={`/people/${c.personId}`} className="flex items-baseline justify-between gap-4">
+              <Link
+                href={`/people/${c.personId}`}
+                className="flex items-baseline justify-between gap-4"
+              >
                 <span className="font-medium">{c.name}</span>
-                <span className="text-sm text-muted">{c.role === 'cast' ? c.character : roleLabels[c.role]}</span>
+                <span className="text-sm text-muted">
+                  {c.role === 'cast' ? c.character : roleLabels[c.role]}
+                </span>
               </Link>
             </li>
           ))}
@@ -169,7 +189,10 @@ async function Threads({ filmId, canPost }: { filmId: string; canPost: boolean }
         <ul className="space-y-3">
           {threads.map((t) => (
             <li key={t.id}>
-              <Link href={`/discussions/${t.id}`} className="flex items-center justify-between rounded-2xl bg-surface px-5 py-4">
+              <Link
+                href={`/discussions/${t.id}`}
+                className="flex items-center justify-between rounded-2xl bg-surface px-5 py-4"
+              >
                 <span>{t.title}</span>
                 <span className="text-xs text-muted">{t.messageCount} messages</span>
               </Link>

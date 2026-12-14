@@ -30,7 +30,11 @@ export const outboxEvent = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     processedAt: timestamp('processed_at', { withTimezone: true }),
   },
-  (t) => [index('outbox_event_pending_idx').on(t.id).where(sql`processed_at is null`)],
+  (t) => [
+    index('outbox_event_pending_idx')
+      .on(t.id)
+      .where(sql`processed_at is null`),
+  ],
 );
 
 export const notification = pgTable(

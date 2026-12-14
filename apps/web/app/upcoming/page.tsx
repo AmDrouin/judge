@@ -7,7 +7,9 @@ import { Empty, Loading, PageTitle, Section } from '@/components/ui';
 import { api, getViewer } from '@/lib/api';
 import { daysUntil, formatDate, formatDateTime } from '@/lib/format';
 
-const upcomingSchema = z.array(filmSummarySchema.extend({ overview: z.string().nullable(), inWatchlist: z.boolean() }));
+const upcomingSchema = z.array(
+  filmSummarySchema.extend({ overview: z.string().nullable(), inWatchlist: z.boolean() }),
+);
 
 export default function UpcomingPage() {
   return (
@@ -52,10 +54,12 @@ async function Upcoming() {
                     <Poster film={f} size="sm" />
                     <div className="min-w-0">
                       <p className="text-xs text-accent">
-                        {days === 0 ? 'Aujourd’hui' : `Dans ${days} jour${days > 1 ? 's' : ''}`} · {formatDate(f.releaseDate!)}
+                        {days === 0 ? 'Aujourd’hui' : `Dans ${days} jour${days > 1 ? 's' : ''}`} ·{' '}
+                        {formatDate(f.releaseDate!)}
                       </p>
                       <p className="font-display text-lg font-semibold">
-                        {f.title} {f.inWatchlist && <span className="text-xs text-accent">● à voir</span>}
+                        {f.title}{' '}
+                        {f.inWatchlist && <span className="text-xs text-accent">● à voir</span>}
                       </p>
                       <p className="line-clamp-2 text-sm text-muted">{f.overview}</p>
                     </div>

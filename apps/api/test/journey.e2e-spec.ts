@@ -10,7 +10,10 @@ const ORIGIN = 'http://localhost:3001';
 
 describe('Member journey (e2e)', () => {
   let app: INestApplication<App>;
-  const { db, client } = createDb(process.env.DATABASE_URL ?? 'postgres://judge:judge@localhost:5432/judge', { max: 2 });
+  const { db, client } = createDb(
+    process.env.DATABASE_URL ?? 'postgres://judge:judge@localhost:5432/judge',
+    { max: 2 },
+  );
   const suffix = randomUUID().slice(0, 8);
   let filmId: string;
 
@@ -18,7 +21,12 @@ describe('Member journey (e2e)', () => {
     const res = await request(app.getHttpServer())
       .post('/auth/sign-up/email')
       .set('Origin', ORIGIN)
-      .send({ name, email: `${name}-${suffix}@test.local`, password: 'password-123', handle: `${name}-${suffix}` })
+      .send({
+        name,
+        email: `${name}-${suffix}@test.local`,
+        password: 'password-123',
+        handle: `${name}-${suffix}`,
+      })
       .expect(200);
     const cookies = res.get('Set-Cookie') ?? [];
     return cookies.map((c) => c.split(';')[0]).join('; ');
@@ -46,7 +54,13 @@ describe('Member journey (e2e)', () => {
     await http()
       .post('/v1/journal')
       .set('Cookie', bob)
-      .send({ filmId, watchedOn: '2026-12-01', rating: 8, review: 'The butler did it.', containsSpoilers: true })
+      .send({
+        filmId,
+        watchedOn: '2026-12-01',
+        rating: 8,
+        review: 'The butler did it.',
+        containsSpoilers: true,
+      })
       .expect(201);
 
     // Anonymous and alice (who has not seen it): the text never leaves the API.
@@ -56,7 +70,11 @@ describe('Member journey (e2e)', () => {
     expect(before.body.items[0].review).toBeNull();
 
     // Alice logs the film: the projection flips and the review shows.
-    await http().post('/v1/journal').set('Cookie', alice).send({ filmId, watchedOn: '2026-12-02' }).expect(201);
+    await http()
+      .post('/v1/journal')
+      .set('Cookie', alice)
+      .send({ filmId, watchedOn: '2026-12-02' })
+      .expect(201);
     const after = await http().get(`/v1/films/${filmId}/reviews`).set('Cookie', alice).expect(200);
     expect(after.body.items[0]).toMatchObject({ hidden: null, review: 'The butler did it.' });
 
@@ -70,7 +88,11 @@ describe('Member journey (e2e)', () => {
     const dan = await signUp('dan');
     const http = () => request(app.getHttpServer());
 
-    await http().post('/v1/journal').set('Cookie', dan).send({ filmId, watchedOn: '2026-12-03', rating: 6 }).expect(201);
+    await http()
+      .post('/v1/journal')
+      .set('Cookie', dan)
+      .send({ filmId, watchedOn: '2026-12-03', rating: 6 })
+      .expect(201);
     const empty = await http().get('/v1/feed').set('Cookie', carol).expect(200);
     expect(empty.body.items).toHaveLength(0);
 
@@ -81,7 +103,9 @@ describe('Member journey (e2e)', () => {
     const events = await db
       .select()
       .from(outboxEvent)
-      .where(sql`${outboxEvent.type} = 'social.followed' and ${outboxEvent.payload}->>'followeeId' = ${feed.body.items[0].user.id}`);
+      .where(
+        sql`${outboxEvent.type} = 'social.followed' and ${outboxEvent.payload}->>'followeeId' = ${feed.body.items[0].user.id}`,
+      );
     expect(events).toHaveLength(1);
   });
 
@@ -91,7 +115,11 @@ describe('Member journey (e2e)', () => {
     const erin = await signUp('erin');
     await http().post('/v1/ai/ask').set('Cookie', erin).send({ question: 'un drame' }).expect(402);
     await http().post('/v1/billing/dev-checkout').set('Cookie', erin).expect(204);
-    const answer = await http().post('/v1/ai/ask').set('Cookie', erin).send({ question: 'un drame' }).expect(201);
+    const answer = await http()
+      .post('/v1/ai/ask')
+      .set('Cookie', erin)
+      .send({ question: 'un drame' })
+      .expect(201);
     expect(answer.body.engine).toBe('local');
   });
 });

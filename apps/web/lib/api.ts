@@ -18,7 +18,11 @@ export class ApiError extends Error {
  * forwarded so the API sees the same session as the browser; the response
  * body is validated with a shared zod schema.
  */
-export async function api<T>(path: string, schema: z.ZodType<T>, init: RequestInit = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  init: RequestInit = {},
+): Promise<T> {
   const res = await apiRaw(path, init);
   return schema.parse(await res.json());
 }

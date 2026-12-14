@@ -1,5 +1,7 @@
 # Judge
 
+> **Expérience :** la branche `experiment/full-build` contient une construction complète de la feuille de route, pour voir l'application finie. Voir [docs/full-build.md](docs/full-build.md).
+
 [English](README.md)
 
 Un réseau social pour les passionnés de cinéma : écrire des critiques, tenir le journal des films vus et en discuter avec ses amis et ses ciné-clubs. Judge suit aussi les sorties à venir, en affichant l'étape de production de chaque film (annoncé, tournage, post-production, sortie, streaming) et en envoyant des alertes quand quelque chose change.

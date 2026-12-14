@@ -1,3 +1,5 @@
 pnpm-lock.yaml
 dist
 .next
+infra/helm/judge/templates
+packages/db/drizzle

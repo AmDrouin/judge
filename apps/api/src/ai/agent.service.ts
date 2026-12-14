@@ -21,7 +21,11 @@ const TOOLS = [
     function: {
       name: 'search_catalog',
       description: 'Search films in the Judge catalog by title, genre or person name.',
-      parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+      parameters: {
+        type: 'object',
+        properties: { query: { type: 'string' } },
+        required: ['query'],
+      },
     },
   },
   {
@@ -36,8 +40,13 @@ const TOOLS = [
     type: 'function',
     function: {
       name: 'semantic_search',
-      description: 'Films the member has not seen yet, closest in meaning to a description (vector search).',
-      parameters: { type: 'object', properties: { description: { type: 'string' } }, required: ['description'] },
+      description:
+        'Films the member has not seen yet, closest in meaning to a description (vector search).',
+      parameters: {
+        type: 'object',
+        properties: { description: { type: 'string' } },
+        required: ['description'],
+      },
     },
   },
 ] as const;
@@ -74,7 +83,9 @@ export class AgentService {
 
   private async askLocal(userId: string, question: string): Promise<AskAnswer> {
     const vector = await this.embeddings.embed([[question, 1]]);
-    const films = (await this.recommendations.nearest(vector, userId, 3)).filter((f) => f.score > 0);
+    const films = (await this.recommendations.nearest(vector, userId, 3)).filter(
+      (f) => f.score > 0,
+    );
     const picks = films.length ? films : await this.recommendations.forUser(userId, 3);
     const answer = picks.length
       ? `D'après ta question, je te propose ${picks.map((f) => `« ${f.title} »`).join(', ')}. ` +
@@ -83,17 +94,35 @@ export class AgentService {
     return { answer, films: picks.map(({ score: _score, ...f }) => f), engine: 'local' };
   }
 
-  private async runTool(userId: string, call: ToolCall, collected: Map<string, FilmSummary>): Promise<string> {
-    const args = JSON.parse(call.function.arguments || '{}') as { query?: string; description?: string };
+  private async runTool(
+    userId: string,
+    call: ToolCall,
+    collected: Map<string, FilmSummary>,
+  ): Promise<string> {
+    const args = JSON.parse(call.function.arguments || '{}') as {
+      query?: string;
+      description?: string;
+    };
     switch (call.function.name) {
       case 'search_catalog': {
         const found = await this.catalog.search(args.query ?? '', 8);
         found.forEach((f) => collected.set(f.id, f));
-        return JSON.stringify(found.map((f) => ({ id: f.id, title: f.title, genres: f.genres, release: f.releaseDate })));
+        return JSON.stringify(
+          found.map((f) => ({
+            id: f.id,
+            title: f.title,
+            genres: f.genres,
+            release: f.releaseDate,
+          })),
+        );
       }
       case 'my_journal': {
         const rows = await this.db
-          .select({ title: film.title, rating: userFilmState.lastRating, liked: userFilmState.liked })
+          .select({
+            title: film.title,
+            rating: userFilmState.lastRating,
+            liked: userFilmState.liked,
+          })
           .from(userFilmState)
           .innerJoin(film, eq(film.id, userFilmState.filmId))
           .where(and(eq(userFilmState.userId, userId), sql`${userFilmState.watchCount} > 0`))
@@ -105,7 +134,9 @@ export class AgentService {
         const v = await this.embeddings.embed([[args.description ?? '', 1]]);
         const found = await this.recommendations.nearest(v, userId, 5);
         found.forEach(({ score: _s, ...f }) => collected.set(f.id, f));
-        return JSON.stringify(found.map((f) => ({ id: f.id, title: f.title, genres: f.genres, score: f.score })));
+        return JSON.stringify(
+          found.map((f) => ({ id: f.id, title: f.title, genres: f.genres, score: f.score })),
+        );
       }
       default:
         return 'Unknown tool';
@@ -128,11 +159,17 @@ export class AgentService {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: this.config.get('LLM_MODEL', { infer: true }), messages, tools: TOOLS }),
+        body: JSON.stringify({
+          model: this.config.get('LLM_MODEL', { infer: true }),
+          messages,
+          tools: TOOLS,
+        }),
         signal: AbortSignal.timeout(60_000),
       });
       if (!res.ok) throw new Error(`LLM answered ${res.status}`);
-      const data = (await res.json()) as { choices: { message: { content: string | null; tool_calls?: ToolCall[] } }[] };
+      const data = (await res.json()) as {
+        choices: { message: { content: string | null; tool_calls?: ToolCall[] } }[];
+      };
       const reply = data.choices[0]!.message;
       if (!reply.tool_calls?.length) {
         const mentioned = [...collected.values()].filter((f) => reply.content?.includes(f.title));
@@ -140,7 +177,11 @@ export class AgentService {
       }
       messages.push({ role: 'assistant', content: reply.content, tool_calls: reply.tool_calls });
       for (const call of reply.tool_calls) {
-        messages.push({ role: 'tool', tool_call_id: call.id, content: await this.runTool(userId, call, collected) });
+        messages.push({
+          role: 'tool',
+          tool_call_id: call.id,
+          content: await this.runTool(userId, call, collected),
+        });
       }
     }
     throw new Error('Agent did not converge in 4 steps');

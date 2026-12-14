@@ -2,7 +2,13 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { UserSummary } from '@judge/shared';
 
-export function Avatar({ user, size = 'md' }: { user: Pick<UserSummary, 'name' | 'image'>; size?: 'sm' | 'md' | 'lg' }) {
+export function Avatar({
+  user,
+  size = 'md',
+}: {
+  user: Pick<UserSummary, 'name' | 'image'>;
+  size?: 'sm' | 'md' | 'lg';
+}) {
   const cls = { sm: 'size-7 text-xs', md: 'size-10 text-sm', lg: 'size-20 text-2xl' }[size];
   return (
     <span
@@ -14,7 +20,15 @@ export function Avatar({ user, size = 'md' }: { user: Pick<UserSummary, 'name' |
   );
 }
 
-export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+export function Section({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="mt-12">
       <div className="mb-5 flex items-baseline justify-between">
@@ -49,7 +63,15 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-2xl bg-surface/60 px-5 py-6 text-sm text-muted">{children}</p>;
 }
 
-export function PillLink({ href, children, primary = false }: { href: string; children: ReactNode; primary?: boolean }) {
+export function PillLink({
+  href,
+  children,
+  primary = false,
+}: {
+  href: string;
+  children: ReactNode;
+  primary?: boolean;
+}) {
   return (
     <Link
       href={href}

@@ -12,6 +12,10 @@ export type OutboxEvents = {
 };
 
 /** Call it inside the same transaction as the business write. */
-export async function enqueue<K extends keyof OutboxEvents>(tx: Tx, type: K, payload: OutboxEvents[K]) {
+export async function enqueue<K extends keyof OutboxEvents>(
+  tx: Tx,
+  type: K,
+  payload: OutboxEvents[K],
+) {
   await tx.insert(outboxEvent).values({ type, payload });
 }

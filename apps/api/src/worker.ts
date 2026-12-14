@@ -12,7 +12,12 @@ import { OutboxWorker } from './outbox/outbox.worker.js';
 
 /** Standalone outbox worker (its own Kubernetes Deployment): no HTTP API, only /metrics. */
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }), loggerModule, DatabaseModule, OutboxModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+    loggerModule,
+    DatabaseModule,
+    OutboxModule,
+  ],
 })
 class WorkerModule {}
 
@@ -24,7 +29,9 @@ app.enableShutdownHooks();
 const port = Number(process.env.METRICS_PORT ?? 9464);
 createServer((req, res) => {
   if (req.url === '/metrics') {
-    void registry.metrics().then((body) => res.writeHead(200, { 'Content-Type': registry.contentType }).end(body));
+    void registry
+      .metrics()
+      .then((body) => res.writeHead(200, { 'Content-Type': registry.contentType }).end(body));
   } else if (req.url === '/health') {
     res.writeHead(200).end('ok');
   } else {

@@ -29,7 +29,10 @@ export class AiController {
   @Post('ai/ask')
   @Authenticated()
   @UseGuards(PlusGuard)
-  ask(@CurrentViewer() viewer: Viewer, @Body(new ZodPipe(askSchema)) body: z.output<typeof askSchema>): Promise<AskAnswer> {
+  ask(
+    @CurrentViewer() viewer: Viewer,
+    @Body(new ZodPipe(askSchema)) body: z.output<typeof askSchema>,
+  ): Promise<AskAnswer> {
     return this.agent.ask(viewer.id, body.question);
   }
 }

@@ -30,7 +30,9 @@ export const outboxLag = new Gauge({
 export function httpMetrics(req: Request, res: Response, next: NextFunction) {
   const end = httpDuration.startTimer();
   res.on('finish', () => {
-    const route = (req.route as { path?: string } | undefined)?.path ?? (res.statusCode === 404 ? 'not_found' : 'other');
+    const route =
+      (req.route as { path?: string } | undefined)?.path ??
+      (res.statusCode === 404 ? 'not_found' : 'other');
     end({ method: req.method, route: `${req.baseUrl}${route}`, status: String(res.statusCode) });
   });
   next();

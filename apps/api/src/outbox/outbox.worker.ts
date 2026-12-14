@@ -1,4 +1,9 @@
-import { Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { eq, sql } from 'drizzle-orm';
 import { message, notification, outboxEvent, REALTIME_CHANNEL, user } from '@judge/db';
@@ -14,7 +19,10 @@ const MAX_ATTEMPTS = 5;
 
 /** A realtime event addressed to a room or to one member, sent through NOTIFY. */
 export type RealtimeEnvelope =
-  | { to: { conversationId: string; filmId: string | null }; event: Extract<WsServerEvent, { type: 'message.created' }> }
+  | {
+      to: { conversationId: string; filmId: string | null };
+      event: Extract<WsServerEvent, { type: 'message.created' }>;
+    }
   | { to: { userId: string }; event: Extract<WsServerEvent, { type: 'notification' }> };
 
 /**
@@ -78,7 +86,9 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
       const events = await tx
         .select()
         .from(outboxEvent)
-        .where(sql`${outboxEvent.processedAt} is null and ${outboxEvent.attempts} < ${MAX_ATTEMPTS}`)
+        .where(
+          sql`${outboxEvent.processedAt} is null and ${outboxEvent.attempts} < ${MAX_ATTEMPTS}`,
+        )
         .orderBy(outboxEvent.id)
         .limit(BATCH)
         .for('update', { skipLocked: true });
@@ -86,7 +96,10 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
       for (const e of events) {
         try {
           await this.handle(e.type as keyof OutboxEvents, e.payload as never);
-          await tx.update(outboxEvent).set({ processedAt: new Date() }).where(eq(outboxEvent.id, e.id));
+          await tx
+            .update(outboxEvent)
+            .set({ processedAt: new Date() })
+            .where(eq(outboxEvent.id, e.id));
           outboxProcessed.inc({ type: e.type, result: 'ok' });
         } catch (error) {
           this.logger.warn(`Event ${e.id} (${e.type}) failed: ${String(error)}`);
@@ -116,11 +129,18 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
   }
 
   private async onFollowed({ followerId, followeeId }: OutboxEvents['social.followed']) {
-    const [follower] = await this.db.select({ handle: user.handle, name: user.name }).from(user).where(eq(user.id, followerId));
+    const [follower] = await this.db
+      .select({ handle: user.handle, name: user.name })
+      .from(user)
+      .where(eq(user.id, followerId));
     if (!follower) return;
     const [n] = await this.db
       .insert(notification)
-      .values({ userId: followeeId, type: 'follow', payload: { handle: follower.handle, name: follower.name } })
+      .values({
+        userId: followeeId,
+        type: 'follow',
+        payload: { handle: follower.handle, name: follower.name },
+      })
       .returning();
     const dto: Notification = {
       id: n!.id,
@@ -129,7 +149,10 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
       readAt: null,
       createdAt: n!.createdAt.toISOString(),
     };
-    await this.notify({ to: { userId: followeeId }, event: { type: 'notification', notification: dto } });
+    await this.notify({
+      to: { userId: followeeId },
+      event: { type: 'notification', notification: dto },
+    });
   }
 
   private async onMessage({ messageId }: OutboxEvents['community.message_created']) {

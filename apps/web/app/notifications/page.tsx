@@ -25,7 +25,10 @@ async function List() {
     <>
       <ul className="space-y-3">
         {items.map((n) => (
-          <li key={n.id} className={`rounded-2xl px-5 py-4 ${n.readAt ? 'bg-surface/50' : 'bg-surface'}`}>
+          <li
+            key={n.id}
+            className={`rounded-2xl px-5 py-4 ${n.readAt ? 'bg-surface/50' : 'bg-surface'}`}
+          >
             {n.type === 'follow' ? (
               <Link href={`/u/${String(n.payload.handle)}`}>
                 <span className="font-medium">{String(n.payload.name)}</span> te suit désormais.

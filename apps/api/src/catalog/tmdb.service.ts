@@ -22,8 +22,23 @@ const movieSchema = z.object({
   genres: z.array(z.object({ name: z.string() })).default([]),
   credits: z
     .object({
-      cast: z.array(z.object({ id: z.number(), name: z.string(), character: z.string().nullish(), order: z.number(), profile_path: z.string().nullish() })),
-      crew: z.array(z.object({ id: z.number(), name: z.string(), job: z.string(), profile_path: z.string().nullish() })),
+      cast: z.array(
+        z.object({
+          id: z.number(),
+          name: z.string(),
+          character: z.string().nullish(),
+          order: z.number(),
+          profile_path: z.string().nullish(),
+        }),
+      ),
+      crew: z.array(
+        z.object({
+          id: z.number(),
+          name: z.string(),
+          job: z.string(),
+          profile_path: z.string().nullish(),
+        }),
+      ),
     })
     .optional(),
 });
@@ -59,7 +74,9 @@ export class TmdbService {
   private async get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
     const token = this.config.get('TMDB_API_TOKEN', { infer: true });
     if (!token) throw new ServiceUnavailableException('TMDB_API_TOKEN is not configured');
-    const res = await fetch(`${TMDB}${path}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
+    const res = await fetch(`${TMDB}${path}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    });
     if (!res.ok) throw new ServiceUnavailableException(`TMDB answered ${res.status}`);
     return schema.parse(await res.json());
   }
@@ -67,7 +84,10 @@ export class TmdbService {
   async importUpcoming(pages = 1): Promise<number> {
     let n = 0;
     for (let page = 1; page <= pages; page++) {
-      const list = await this.get(`/movie/upcoming?language=fr-FR&region=FR&page=${page}`, listSchema);
+      const list = await this.get(
+        `/movie/upcoming?language=fr-FR&region=FR&page=${page}`,
+        listSchema,
+      );
       for (const m of list.results) {
         await this.importMovie(m.id);
         n++;
@@ -89,18 +109,29 @@ export class TmdbService {
   }
 
   async importMovie(tmdbId: number): Promise<string> {
-    const m = await this.get(`/movie/${tmdbId}?language=fr-FR&append_to_response=credits`, movieSchema);
+    const m = await this.get(
+      `/movie/${tmdbId}?language=fr-FR&append_to_response=credits`,
+      movieSchema,
+    );
     return this.db.transaction(async (tx) => {
       const filmId = await this.upsertFilm(tx, m);
       const people = [
         ...(m.credits?.cast.slice(0, 12).map((c) => ({ ...c, role: 'cast' as const })) ?? []),
-        ...(m.credits?.crew.flatMap((c) => (crewRoles[c.job] ? [{ ...c, role: crewRoles[c.job]!, character: null, order: 0 }] : [])) ?? []),
+        ...(m.credits?.crew.flatMap((c) =>
+          crewRoles[c.job] ? [{ ...c, role: crewRoles[c.job]!, character: null, order: 0 }] : [],
+        ) ?? []),
       ];
       for (const p of people) {
         const personId = await this.upsertPerson(tx, p.id, p.name, p.profile_path);
         await tx
           .insert(credit)
-          .values({ filmId, personId, role: p.role, character: p.character ?? null, billingOrder: p.order })
+          .values({
+            filmId,
+            personId,
+            role: p.role,
+            character: p.character ?? null,
+            billingOrder: p.order,
+          })
           .onConflictDoNothing();
       }
       await enqueue(tx, 'catalog.film_upserted', { filmId });
@@ -132,8 +163,16 @@ export class TmdbService {
     return entity!.id;
   }
 
-  private async upsertPerson(tx: Tx, tmdbId: number, name: string, profilePath?: string | null): Promise<string> {
-    const [existing] = await tx.select({ id: person.id }).from(person).where(eq(person.tmdbId, tmdbId));
+  private async upsertPerson(
+    tx: Tx,
+    tmdbId: number,
+    name: string,
+    profilePath?: string | null,
+  ): Promise<string> {
+    const [existing] = await tx
+      .select({ id: person.id })
+      .from(person)
+      .where(eq(person.tmdbId, tmdbId));
     if (existing) return existing.id;
     const [entity] = await tx.insert(catalogEntity).values({ kind: 'person' }).returning();
     await tx.insert(person).values({

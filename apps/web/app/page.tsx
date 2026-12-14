@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { conversationSchema, feedPageSchema, notificationSchema, recommendationSchema } from '@judge/shared';
+import {
+  conversationSchema,
+  feedPageSchema,
+  notificationSchema,
+  recommendationSchema,
+} from '@judge/shared';
 import { z } from 'zod';
 import { EntryCard } from '@/components/entry-card';
 import { FilmRow } from '@/components/film-row';
@@ -37,7 +42,11 @@ async function Home() {
           <h1 className="font-display text-3xl font-semibold">{viewer.name.split(' ')[0]}</h1>
         </div>
         <div className="flex items-center gap-3">
-          <Link href="/notifications" className="relative rounded-full bg-surface px-3 py-2 text-sm" aria-label="Notifications">
+          <Link
+            href="/notifications"
+            className="relative rounded-full bg-surface px-3 py-2 text-sm"
+            aria-label="Notifications"
+          >
             🔔
             {unread > 0 && (
               <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-accent text-[10px] font-semibold text-accent-ink">
@@ -56,7 +65,10 @@ async function Home() {
           <ul className="space-y-3">
             {openRooms.map((r) => (
               <li key={r.id}>
-                <Link href={`/discussions/${r.id}`} className="flex items-center justify-between rounded-2xl bg-surface px-5 py-4">
+                <Link
+                  href={`/discussions/${r.id}`}
+                  className="flex items-center justify-between rounded-2xl bg-surface px-5 py-4"
+                >
                   <span>
                     <span className="mr-2 inline-block size-2 animate-pulse rounded-full bg-accent" />
                     {r.title}
@@ -70,7 +82,14 @@ async function Home() {
       )}
 
       {recos.length > 0 && (
-        <Section title="Pour toi" action={<Link href="/ask" className="text-sm text-accent">Demander à Judge</Link>}>
+        <Section
+          title="Pour toi"
+          action={
+            <Link href="/ask" className="text-sm text-accent">
+              Demander à Judge
+            </Link>
+          }
+        >
           <FilmRow films={recos} />
         </Section>
       )}
@@ -83,7 +102,9 @@ async function Home() {
             ))}
           </div>
         ) : (
-          <Empty>Ton fil est vide. Suis des membres depuis la recherche, ou ajoute ton premier film.</Empty>
+          <Empty>
+            Ton fil est vide. Suis des membres depuis la recherche, ou ajoute ton premier film.
+          </Empty>
         )}
       </Section>
     </>
@@ -96,7 +117,8 @@ async function Welcome() {
     <>
       <h1 className="font-display text-5xl leading-none font-semibold tracking-tight">Judge</h1>
       <p className="mt-4 max-w-sm text-lg text-muted">
-        Ton journal de films, les critiques de tes amis, et des ciné-clubs pour en parler. Sans spoiler.
+        Ton journal de films, les critiques de tes amis, et des ciné-clubs pour en parler. Sans
+        spoiler.
       </p>
       <div className="mt-8 flex gap-3">
         <PillLink href="/login" primary>

@@ -31,7 +31,7 @@ export function tokenize(text: string): string[] {
  * real model by setting EMBEDDINGS_BASE_URL.
  */
 export function localEmbedding(weighted: [text: string, weight: number][]): number[] {
-  const v = new Array<number>(EMBEDDING_DIMENSIONS).fill(0);
+  const v = Array.from({ length: EMBEDDING_DIMENSIONS }, () => 0);
   for (const [text, weight] of weighted) {
     for (const token of tokenize(text)) {
       const h = fnv1a(token);

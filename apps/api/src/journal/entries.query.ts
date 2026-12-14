@@ -5,7 +5,10 @@ import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { spoilerHidden } from '../common/spoiler.js';
 
 /** SQL fragment: has `viewerId` logged the film referenced by `filmColumn`? */
-export function viewerHasSeen(viewerId: string | null, filmColumn: SQL | typeof journalEntry.filmId) {
+export function viewerHasSeen(
+  viewerId: string | null,
+  filmColumn: SQL | typeof journalEntry.filmId,
+) {
   if (!viewerId) return sql<boolean>`false`;
   return sql<boolean>`exists (select 1 from user_film_state s where s.user_id = ${viewerId} and s.film_id = ${filmColumn} and s.watch_count > 0)`;
 }
@@ -57,7 +60,8 @@ export async function listEntries(
   const last = page.at(-1);
   return {
     items: page.map((r) => toEntry(r, viewerId)),
-    nextCursor: rows.length > limit && last ? encodeCursor(last.entry.createdAt, last.entry.id) : null,
+    nextCursor:
+      rows.length > limit && last ? encodeCursor(last.entry.createdAt, last.entry.id) : null,
   };
 }
 

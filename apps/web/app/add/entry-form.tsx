@@ -13,7 +13,9 @@ function StarPicker({ value, onChange }: { value: number; onChange: (v: number) 
         const half = value === star * 2 - 1;
         return (
           <span key={star} className="relative text-4xl leading-none select-none">
-            <span className={full || half ? 'text-accent' : 'text-surface'}>{half ? '⯪' : '★'}</span>
+            <span className={full || half ? 'text-accent' : 'text-surface'}>
+              {half ? '⯪' : '★'}
+            </span>
             <button
               type="button"
               aria-label={`${star * 2 - 1} sur 10`}
@@ -44,14 +46,27 @@ export function EntryForm({ filmId, today }: { filmId: string; today: string }) 
       <input type="hidden" name="rating" value={rating} />
       <label className="block">
         <span className="mb-2 block text-sm text-muted">Vu le</span>
-        <input type="date" name="watchedOn" defaultValue={today} max={today} required className={inputClass} />
+        <input
+          type="date"
+          name="watchedOn"
+          defaultValue={today}
+          max={today}
+          required
+          className={inputClass}
+        />
       </label>
       <StarPicker value={rating} onChange={setRating} />
       <label className="flex items-center gap-3">
         <input type="checkbox" name="liked" className="size-5 accent-accent" />
         <span>J’ai aimé ♥</span>
       </label>
-      <textarea name="review" rows={5} placeholder="Ta critique (optionnelle)" className={inputClass} maxLength={5000} />
+      <textarea
+        name="review"
+        rows={5}
+        placeholder="Ta critique (optionnelle)"
+        className={inputClass}
+        maxLength={5000}
+      />
       <label className="flex items-center gap-3">
         <input type="checkbox" name="containsSpoilers" className="size-5 accent-accent" />
         <span>Ma critique dévoile l’intrigue</span>
@@ -60,7 +75,9 @@ export function EntryForm({ filmId, today }: { filmId: string; today: string }) 
       <button className={`${buttonClass} w-full`} disabled={pending}>
         {pending ? 'Enregistrement…' : 'Enregistrer'}
       </button>
-      <p className="text-xs text-muted">Hors connexion, l’envoi repart tout seul dès que le réseau revient.</p>
+      <p className="text-xs text-muted">
+        Hors connexion, l’envoi repart tout seul dès que le réseau revient.
+      </p>
     </form>
   );
 }

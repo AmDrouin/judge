@@ -48,7 +48,8 @@ export function LiveConversation({
 
   useEffect(() => {
     if (!live) return;
-    const url = gatewayUrl ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
+    const url =
+      gatewayUrl ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout>;
     let closed = false;
@@ -61,9 +62,12 @@ export function LiveConversation({
       };
       socket.onmessage = (e) => {
         const event = JSON.parse(String(e.data)) as WsServerEvent;
-        if (event.type === 'presence' && event.conversationId === conversationId) setPresence(event.count);
+        if (event.type === 'presence' && event.conversationId === conversationId)
+          setPresence(event.count);
         if (event.type === 'message.created' && event.message.conversationId === conversationId) {
-          setMessages((list) => (list.some((m) => m.id === event.message.id) ? list : [...list, event.message]));
+          setMessages((list) =>
+            list.some((m) => m.id === event.message.id) ? list : [...list, event.message],
+          );
         }
       };
       socket.onclose = () => {
@@ -83,13 +87,20 @@ export function LiveConversation({
     <div>
       {live && (
         <p className="mb-6 flex items-center gap-2 text-xs text-muted">
-          <span className={`size-2 rounded-full ${connected ? 'animate-pulse bg-accent' : 'bg-muted'}`} />
-          {connected ? `En direct${presence ? ` · ${presence} présent${presence > 1 ? 's' : ''}` : ''}` : 'Connexion…'}
+          <span
+            className={`size-2 rounded-full ${connected ? 'animate-pulse bg-accent' : 'bg-muted'}`}
+          />
+          {connected
+            ? `En direct${presence ? ` · ${presence} présent${presence > 1 ? 's' : ''}` : ''}`
+            : 'Connexion…'}
         </p>
       )}
       <ol className="space-y-6">
         {messages.map((m) => (
-          <li key={m.id} className={`flex gap-3 ${m.author.id === viewerId ? 'flex-row-reverse text-right' : ''}`}>
+          <li
+            key={m.id}
+            className={`flex gap-3 ${m.author.id === viewerId ? 'flex-row-reverse text-right' : ''}`}
+          >
             <Avatar user={m.author} size="sm" />
             <div className="min-w-0">
               <p className="text-xs text-muted">{m.author.name}</p>
@@ -106,7 +117,9 @@ export function LiveConversation({
                   Spoiler : toucher pour lire
                 </button>
               ) : (
-                <p className="mt-1 inline-block rounded-2xl bg-surface px-4 py-2 text-left text-sm whitespace-pre-wrap">{m.body}</p>
+                <p className="mt-1 inline-block rounded-2xl bg-surface px-4 py-2 text-left text-sm whitespace-pre-wrap">
+                  {m.body}
+                </p>
               )}
             </div>
           </li>
@@ -114,10 +127,21 @@ export function LiveConversation({
       </ol>
       <div ref={bottomRef} />
       {canPost && (
-        <form ref={formRef} action={action} className="sticky bottom-28 mt-8 space-y-2 rounded-3xl bg-bg/90 py-2 backdrop-blur">
+        <form
+          ref={formRef}
+          action={action}
+          className="sticky bottom-28 mt-8 space-y-2 rounded-3xl bg-bg/90 py-2 backdrop-blur"
+        >
           <input type="hidden" name="conversationId" value={conversationId} />
           <div className="flex gap-2">
-            <input name="body" required maxLength={1000} placeholder="Écrire un message…" className={inputClass} autoComplete="off" />
+            <input
+              name="body"
+              required
+              maxLength={1000}
+              placeholder="Écrire un message…"
+              className={inputClass}
+              autoComplete="off"
+            />
             <button className={buttonClass} disabled={pending} aria-label="Envoyer">
               ↑
             </button>

@@ -3,7 +3,14 @@ import { sql } from 'drizzle-orm';
 import type { Recommendation } from '@judge/shared';
 import { InjectDb, type Database } from '../database/database.module.js';
 
-type Row = { id: string; title: string; release_date: string | null; poster_url: string | null; genres: string[]; score: number };
+type Row = {
+  id: string;
+  title: string;
+  release_date: string | null;
+  poster_url: string | null;
+  genres: string[];
+  score: number;
+};
 const toRec = (r: Row): Recommendation => ({
   id: r.id,
   title: r.title,

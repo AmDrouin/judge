@@ -31,21 +31,17 @@ function toError(error: unknown): ActionState {
 export async function logEntry(_: ActionState, form: FormData): Promise<ActionState> {
   const rating = Number(form.get('rating'));
   try {
-    await api(
-      '/v1/journal',
-      idSchema,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          filmId: form.get('filmId'),
-          watchedOn: form.get('watchedOn'),
-          rating: rating > 0 ? rating : null,
-          liked: form.get('liked') === 'on',
-          review: (form.get('review') as string | null)?.trim() || null,
-          containsSpoilers: form.get('containsSpoilers') === 'on',
-        }),
-      },
-    );
+    await api('/v1/journal', idSchema, {
+      method: 'POST',
+      body: JSON.stringify({
+        filmId: form.get('filmId'),
+        watchedOn: form.get('watchedOn'),
+        rating: rating > 0 ? rating : null,
+        liked: form.get('liked') === 'on',
+        review: (form.get('review') as string | null)?.trim() || null,
+        containsSpoilers: form.get('containsSpoilers') === 'on',
+      }),
+    });
   } catch (error) {
     return toError(error);
   }
@@ -54,7 +50,10 @@ export async function logEntry(_: ActionState, form: FormData): Promise<ActionSt
 }
 
 export async function toggleWatchlist(filmId: string, inWatchlist: boolean) {
-  await apiRaw(`/v1/films/${filmId}/watchlist`, { method: 'PUT', body: JSON.stringify({ inWatchlist }) });
+  await apiRaw(`/v1/films/${filmId}/watchlist`, {
+    method: 'PUT',
+    body: JSON.stringify({ inWatchlist }),
+  });
   done();
 }
 
@@ -67,7 +66,10 @@ export async function postMessage(_: ActionState, form: FormData): Promise<Actio
   try {
     await apiRaw(`/v1/conversations/${String(form.get('conversationId'))}/messages`, {
       method: 'POST',
-      body: JSON.stringify({ body: form.get('body'), containsSpoilers: form.get('containsSpoilers') === 'on' }),
+      body: JSON.stringify({
+        body: form.get('body'),
+        containsSpoilers: form.get('containsSpoilers') === 'on',
+      }),
     });
   } catch (error) {
     return toError(error);
@@ -104,7 +106,10 @@ export async function createClub(_: ActionState, form: FormData): Promise<Action
   try {
     ({ slug } = await api('/v1/clubs', z.object({ slug: z.string() }), {
       method: 'POST',
-      body: JSON.stringify({ name: form.get('name'), description: form.get('description') || null }),
+      body: JSON.stringify({
+        name: form.get('name'),
+        description: form.get('description') || null,
+      }),
     }));
   } catch (error) {
     return toError(error);
@@ -146,7 +151,10 @@ export async function cancelPlus() {
 
 export async function updateBio(_: ActionState, form: FormData): Promise<ActionState> {
   try {
-    await apiRaw('/v1/me', { method: 'PATCH', body: JSON.stringify({ bio: form.get('bio') || null }) });
+    await apiRaw('/v1/me', {
+      method: 'PATCH',
+      body: JSON.stringify({ bio: form.get('bio') || null }),
+    });
   } catch (error) {
     return toError(error);
   }

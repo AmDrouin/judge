@@ -25,10 +25,19 @@ export class JournalService {
         .where(and(eq(userFilmState.userId, userId), eq(userFilmState.filmId, input.filmId)));
       const [entry] = await tx
         .insert(journalEntry)
-        .values({ userId, ...input, review: input.review || null, rewatch: (previous?.watchCount ?? 0) > 0 })
+        .values({
+          userId,
+          ...input,
+          review: input.review || null,
+          rewatch: (previous?.watchCount ?? 0) > 0,
+        })
         .returning();
       await this.refreshState(tx, userId, input.filmId);
-      await enqueue(tx, 'journal.entry_created', { entryId: entry!.id, userId, filmId: input.filmId });
+      await enqueue(tx, 'journal.entry_created', {
+        entryId: entry!.id,
+        userId,
+        filmId: input.filmId,
+      });
       return entry!;
     });
   }

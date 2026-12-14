@@ -24,7 +24,9 @@ export function NavBar({ pathname }: { pathname: string | null }) {
       className="fixed bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-full bg-surface/90 px-4 py-3 shadow-lg backdrop-blur"
     >
       {links.map((link) => {
-        const active = pathname !== null && (link.href === '/' ? pathname === '/' : pathname.startsWith(link.href));
+        const active =
+          pathname !== null &&
+          (link.href === '/' ? pathname === '/' : pathname.startsWith(link.href));
         if ('primary' in link) {
           return (
             <NavLink

@@ -54,7 +54,13 @@ async function Add({ searchParams }: Pick<PageProps<'/add'>, 'searchParams'>) {
   return (
     <>
       <form action="/add" className="mb-8">
-        <input name="q" defaultValue={q} placeholder="Chercher le film…" className={inputClass} autoFocus />
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Chercher le film…"
+          className={inputClass}
+          autoFocus
+        />
       </form>
       <ul className="space-y-4">
         {films.map((f) => (

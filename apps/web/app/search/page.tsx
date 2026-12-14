@@ -11,7 +11,15 @@ export default function SearchPage({ searchParams }: PageProps<'/search'>) {
     <>
       <PageTitle>Recherche</PageTitle>
       <form action="/search" className="sticky top-4 z-10">
-        <Suspense fallback={<input name="q" placeholder="Un film, une personne, un membre…" className={inputClass} />}>
+        <Suspense
+          fallback={
+            <input
+              name="q"
+              placeholder="Un film, une personne, un membre…"
+              className={inputClass}
+            />
+          }
+        >
           <SearchInput searchParams={searchParams} />
         </Suspense>
       </form>
@@ -40,7 +48,9 @@ async function Results({ searchParams }: Pick<PageProps<'/search'>, 'searchParam
   const q = typeof raw === 'string' ? raw : '';
   const [films, members] = await Promise.all([
     api(`/v1/films?q=${encodeURIComponent(q)}`, z.array(filmSummarySchema)),
-    q.length >= 2 ? api(`/v1/people-search?q=${encodeURIComponent(q)}`, z.array(userSummarySchema)) : Promise.resolve([]),
+    q.length >= 2
+      ? api(`/v1/people-search?q=${encodeURIComponent(q)}`, z.array(userSummarySchema))
+      : Promise.resolve([]),
   ]);
   return (
     <>
@@ -61,7 +71,11 @@ async function Results({ searchParams }: Pick<PageProps<'/search'>, 'searchParam
         </Section>
       )}
       <Section title={q ? 'Films' : 'Derniers films du catalogue'}>
-        {films.length ? <FilmList films={films} /> : <Empty>Aucun film ne correspond à « {q} ».</Empty>}
+        {films.length ? (
+          <FilmList films={films} />
+        ) : (
+          <Empty>Aucun film ne correspond à « {q} ».</Empty>
+        )}
       </Section>
     </>
   );

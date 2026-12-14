@@ -28,7 +28,12 @@ export function LoginForm({
     const body =
       mode === 'signin'
         ? { email: form.get('email'), password: form.get('password') }
-        : { name: form.get('name'), handle: form.get('handle') || undefined, email: form.get('email'), password: form.get('password') };
+        : {
+            name: form.get('name'),
+            handle: form.get('handle') || undefined,
+            email: form.get('email'),
+            password: form.get('password'),
+          };
     const res = await fetch(mode === 'signin' ? '/auth/sign-in/email' : '/auth/sign-up/email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -72,11 +77,29 @@ export function LoginForm({
       <form action={submit} className="space-y-3">
         {mode === 'signup' && (
           <>
-            <input name="name" required placeholder="Ton nom" className={inputClass} autoComplete="name" />
-            <input name="handle" placeholder="Pseudo (optionnel)" pattern="[a-z0-9-]{3,20}" className={inputClass} />
+            <input
+              name="name"
+              required
+              placeholder="Ton nom"
+              className={inputClass}
+              autoComplete="name"
+            />
+            <input
+              name="handle"
+              placeholder="Pseudo (optionnel)"
+              pattern="[a-z0-9-]{3,20}"
+              className={inputClass}
+            />
           </>
         )}
-        <input name="email" type="email" required placeholder="E-mail" className={inputClass} autoComplete="email" />
+        <input
+          name="email"
+          type="email"
+          required
+          placeholder="E-mail"
+          className={inputClass}
+          autoComplete="email"
+        />
         <input
           name="password"
           type="password"
@@ -96,12 +119,20 @@ export function LoginForm({
         <div className="space-y-2">
           <p className="text-center text-xs text-muted">ou</p>
           {providers.github && (
-            <button type="button" onClick={() => void social('github')} className={`${ghostButtonClass} w-full`}>
+            <button
+              type="button"
+              onClick={() => void social('github')}
+              className={`${ghostButtonClass} w-full`}
+            >
               Continuer avec GitHub
             </button>
           )}
           {providers.google && (
-            <button type="button" onClick={() => void social('google')} className={`${ghostButtonClass} w-full`}>
+            <button
+              type="button"
+              onClick={() => void social('google')}
+              className={`${ghostButtonClass} w-full`}
+            >
               Continuer avec Google
             </button>
           )}

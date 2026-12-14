@@ -17,7 +17,12 @@ export async function uniqueHandle(db: Database, seed: string): Promise<string> 
       .replace(/^-|-$/g, '')
       .slice(0, 20) || 'member';
   const taken = new Set(
-    (await db.select({ handle: user.handle }).from(user).where(like(user.handle, `${base}%`))).map((r) => r.handle),
+    (
+      await db
+        .select({ handle: user.handle })
+        .from(user)
+        .where(like(user.handle, `${base}%`))
+    ).map((r) => r.handle),
   );
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
@@ -26,10 +31,16 @@ export async function uniqueHandle(db: Database, seed: string): Promise<string> 
 export function createAuth(db: Database, env: Env) {
   const socialProviders: Parameters<typeof betterAuth>[0]['socialProviders'] = {};
   if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
-    socialProviders.github = { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET };
+    socialProviders.github = {
+      clientId: env.GITHUB_CLIENT_ID,
+      clientSecret: env.GITHUB_CLIENT_SECRET,
+    };
   }
   if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
-    socialProviders.google = { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET };
+    socialProviders.google = {
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+    };
   }
 
   return betterAuth({
@@ -38,7 +49,10 @@ export function createAuth(db: Database, env: Env) {
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.WEB_ORIGIN],
-    database: drizzleAdapter(db, { provider: 'pg', schema: { user, session, account, verification } }),
+    database: drizzleAdapter(db, {
+      provider: 'pg',
+      schema: { user, session, account, verification },
+    }),
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     socialProviders,
     telemetry: { enabled: false },
@@ -55,7 +69,10 @@ export function createAuth(db: Database, env: Env) {
         create: {
           // OAuth sign-ups carry no handle: derive one from the name or email.
           before: async (data) => {
-            const wanted = typeof data.handle === 'string' && data.handle ? data.handle : data.name || data.email;
+            const wanted =
+              typeof data.handle === 'string' && data.handle
+                ? data.handle
+                : data.name || data.email;
             const handle = await uniqueHandle(db, wanted);
             return { data: { ...data, handle } };
           },

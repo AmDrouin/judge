@@ -37,7 +37,10 @@ export const clubMember = pgTable(
     role: clubRole('role').notNull().default('member'),
     joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.clubId, t.userId] }), index('club_member_user_idx').on(t.userId)],
+  (t) => [
+    primaryKey({ columns: [t.clubId, t.userId] }),
+    index('club_member_user_idx').on(t.userId),
+  ],
 );
 
 /**

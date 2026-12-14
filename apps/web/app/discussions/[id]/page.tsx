@@ -41,7 +41,10 @@ async function Discussion({ params }: Pick<PageProps<'/discussions/[id]'>, 'para
   return (
     <>
       {conversation.film && (
-        <Link href={`/films/${conversation.film.id}?tab=discussions`} className="text-sm text-accent">
+        <Link
+          href={`/films/${conversation.film.id}?tab=discussions`}
+          className="text-sm text-accent"
+        >
           ← {conversation.film.title}
         </Link>
       )}
@@ -50,7 +53,9 @@ async function Discussion({ params }: Pick<PageProps<'/discussions/[id]'>, 'para
         conversationId={conversation.id}
         initialMessages={messages}
         viewerId={viewer?.id ?? null}
-        canPost={!!viewer && (conversation.state === 'open' || conversation.state === 'always_open')}
+        canPost={
+          !!viewer && (conversation.state === 'open' || conversation.state === 'always_open')
+        }
         live={conversation.kind === 'club_room' && conversation.state === 'open' && !!viewer}
         gatewayUrl={process.env.GATEWAY_PUBLIC_URL ?? null}
       />

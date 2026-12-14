@@ -8,7 +8,10 @@ export class ZodPipe<T extends z.ZodType> implements PipeTransform<unknown, z.ou
   transform(value: unknown): z.output<T> {
     const result = this.schema.safeParse(value);
     if (!result.success) {
-      throw new BadRequestException({ message: 'Invalid payload', issues: z.treeifyError(result.error) });
+      throw new BadRequestException({
+        message: 'Invalid payload',
+        issues: z.treeifyError(result.error),
+      });
     }
     return result.data;
   }

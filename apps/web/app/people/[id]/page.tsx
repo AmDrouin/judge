@@ -27,7 +27,10 @@ async function Person({ params }: Pick<PageProps<'/people/[id]'>, 'params'>) {
     <>
       <PageTitle sub={`${person.films.length} films`}>{person.name}</PageTitle>
       <FilmList
-        films={person.films.map((f) => ({ ...f, extra: f.role === 'cast' ? (f.character ?? 'rôle') : roleLabels[f.role] }))}
+        films={person.films.map((f) => ({
+          ...f,
+          extra: f.role === 'cast' ? (f.character ?? 'rôle') : roleLabels[f.role],
+        }))}
       />
     </>
   );

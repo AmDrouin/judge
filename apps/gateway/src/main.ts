@@ -2,7 +2,12 @@ import { createServer, type IncomingMessage } from 'node:http';
 import { pino } from 'pino';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { createDb, REALTIME_CHANNEL } from '@judge/db';
-import { meSchema, realtimeTicketSchema, wsClientMessageSchema, type WsServerEvent } from '@judge/shared';
+import {
+  meSchema,
+  realtimeTicketSchema,
+  wsClientMessageSchema,
+  type WsServerEvent,
+} from '@judge/shared';
 import { env } from './env.js';
 import { RoomRegistry, type Client } from './rooms.js';
 
@@ -17,7 +22,11 @@ const rooms = new RoomRegistry();
 let connections = 0;
 let delivered = 0;
 
-async function apiGet<T>(path: string, cookie: string, parse: (v: unknown) => T): Promise<T | null> {
+async function apiGet<T>(
+  path: string,
+  cookie: string,
+  parse: (v: unknown) => T,
+): Promise<T | null> {
   const res = await fetch(new URL(path, env.API_URL), { headers: { cookie } });
   if (!res.ok) return null;
   return parse(await res.json());
@@ -27,7 +36,10 @@ async function apiGet<T>(path: string, cookie: string, parse: (v: unknown) => T)
 const { client: pg } = createDb(env.DATABASE_URL, { max: 1 });
 await pg.listen(REALTIME_CHANNEL, (payload) => {
   try {
-    const envelope = JSON.parse(payload) as { to: { conversationId?: string; userId?: string }; event: WsServerEvent };
+    const envelope = JSON.parse(payload) as {
+      to: { conversationId?: string; userId?: string };
+      event: WsServerEvent;
+    };
     if (envelope.event.type === 'message.created') rooms.broadcastMessage(envelope.event.message);
     else if (envelope.to.userId) rooms.sendToUser(envelope.to.userId, envelope.event);
     delivered++;
@@ -38,7 +50,8 @@ await pg.listen(REALTIME_CHANNEL, (payload) => {
 
 // ---- HTTP: health and metrics ----
 const server = createServer((req, res) => {
-  if (req.url === '/health') return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"status":"ok"}');
+  if (req.url === '/health')
+    return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"status":"ok"}');
   if (req.url === '/metrics') {
     return res
       .writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4' })
@@ -97,8 +110,10 @@ wss.on('connection', (socket: WebSocket, req: IncomingMessage) => {
       if (!parsed.success) return client.send({ type: 'error', error: 'Bad message' });
       const msg = parsed.data;
       if (msg.type === 'leave') return rooms.leave(client, msg.conversationId);
-      const ticket = await apiGet(`/v1/conversations/${msg.conversationId}/realtime-ticket`, cookie, (v) =>
-        realtimeTicketSchema.parse(v),
+      const ticket = await apiGet(
+        `/v1/conversations/${msg.conversationId}/realtime-ticket`,
+        cookie,
+        (v) => realtimeTicketSchema.parse(v),
       ).catch(() => null);
       if (!ticket) return client.send({ type: 'error', error: 'Cannot join this room' });
       rooms.join(client, ticket.conversationId, ticket.viewerHasSeen);

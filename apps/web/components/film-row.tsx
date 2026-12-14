@@ -28,7 +28,9 @@ export function FilmList({ films }: { films: (FilmSummary & { extra?: string })[
             <div className="min-w-0">
               <p className="font-display text-lg leading-tight font-semibold">{f.title}</p>
               <p className="text-sm text-muted">
-                {[year(f.releaseDate), f.genres.slice(0, 2).join(', '), f.extra].filter(Boolean).join(' · ')}
+                {[year(f.releaseDate), f.genres.slice(0, 2).join(', '), f.extra]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </div>
           </Link>

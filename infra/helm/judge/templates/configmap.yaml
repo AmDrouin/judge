@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels:
+    {{- include "judge.labels" . | nindent 4 }}
+data:
+  NODE_ENV: production
+  BETTER_AUTH_URL: {{ .Values.publicUrl | quote }}
+  WEB_ORIGIN: {{ .Values.publicUrl | quote }}
+  API_URL: http://{{ .Release.Name }}-api:3000
+  RUN_WORKER: 'false'

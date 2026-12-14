@@ -1,9 +1,26 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
 import { club, clubMember, conversation, film, message, user } from '@judge/db';
-import type { Club, ClubDetail, Conversation, Message, RealtimeTicket, RoomState } from '@judge/shared';
+import type {
+  Club,
+  ClubDetail,
+  Conversation,
+  Message,
+  RealtimeTicket,
+  RoomState,
+} from '@judge/shared';
 import type { z } from 'zod';
-import type { createClubSchema, createMessageSchema, createRoomSchema, createThreadSchema } from '@judge/shared';
+import type {
+  createClubSchema,
+  createMessageSchema,
+  createRoomSchema,
+  createThreadSchema,
+} from '@judge/shared';
 import { spoilerHidden } from '../common/spoiler.js';
 import { InjectDb, type Database } from '../database/database.module.js';
 import { viewerHasSeen } from '../journal/entries.query.js';
@@ -12,7 +29,10 @@ import { enqueue } from '../outbox/outbox.js';
 type ConversationRow = typeof conversation.$inferSelect;
 
 /** A room's state is computed, never stored: no cron job has to "open" or "close" it. */
-export function roomState(c: Pick<ConversationRow, 'kind' | 'opensAt' | 'closesAt'>, now = new Date()): RoomState {
+export function roomState(
+  c: Pick<ConversationRow, 'kind' | 'opensAt' | 'closesAt'>,
+  now = new Date(),
+): RoomState {
   if (c.kind === 'film_thread') return 'always_open';
   if (c.opensAt && now < c.opensAt) return 'scheduled';
   if (c.closesAt && now >= c.closesAt) return 'closed';
@@ -29,14 +49,24 @@ export class CommunityService {
     return this.db
       .select({
         c: conversation,
-        film: { id: film.id, title: film.title, releaseDate: film.releaseDate, posterUrl: film.posterUrl, genres: film.genres },
+        film: {
+          id: film.id,
+          title: film.title,
+          releaseDate: film.releaseDate,
+          posterUrl: film.posterUrl,
+          genres: film.genres,
+        },
         messageCount: sql<number>`(select count(*)::int from message m where m.conversation_id = ${conversation.id})`,
       })
       .from(conversation)
       .leftJoin(film, eq(film.id, conversation.filmId));
   }
 
-  private toConversation(r: { c: ConversationRow; film: Conversation['film']; messageCount: number }): Conversation {
+  private toConversation(r: {
+    c: ConversationRow;
+    film: Conversation['film'];
+    messageCount: number;
+  }): Conversation {
     return {
       id: r.c.id,
       kind: r.c.kind,
@@ -66,7 +96,12 @@ export class CommunityService {
         .returning();
       const [m] = await tx
         .insert(message)
-        .values({ conversationId: c!.id, authorId: userId, body: input.body, containsSpoilers: input.containsSpoilers })
+        .values({
+          conversationId: c!.id,
+          authorId: userId,
+          body: input.body,
+          containsSpoilers: input.containsSpoilers,
+        })
         .returning();
       await enqueue(tx, 'community.message_created', { messageId: m!.id, conversationId: c!.id });
       return { id: c!.id };
@@ -120,7 +155,12 @@ export class CommunityService {
     return this.db.transaction(async (tx) => {
       const [m] = await tx
         .insert(message)
-        .values({ conversationId, authorId: userId, body: input.body, containsSpoilers: input.containsSpoilers })
+        .values({
+          conversationId,
+          authorId: userId,
+          body: input.body,
+          containsSpoilers: input.containsSpoilers,
+        })
         .returning();
       // The worker turns this event into a NOTIFY that the gateway pushes to sockets.
       await enqueue(tx, 'community.message_created', { messageId: m!.id, conversationId });
@@ -158,7 +198,9 @@ export class CommunityService {
         c: club,
         memberCount: sql<number>`(select count(*)::int from club_member cm where cm.club_id = ${club.id})`,
         viewerRole: viewerId
-          ? sql<Club['viewerRole']>`(select cm.role from club_member cm where cm.club_id = ${club.id} and cm.user_id = ${viewerId})`
+          ? sql<
+              Club['viewerRole']
+            >`(select cm.role from club_member cm where cm.club_id = ${club.id} and cm.user_id = ${viewerId})`
           : sql<null>`null`,
       })
       .from(club)
@@ -177,14 +219,22 @@ export class CommunityService {
     const summary = (await this.clubs(viewerId)).find((c) => c.slug === slug);
     if (!summary) throw new NotFoundException('Unknown club');
     const members = await this.db
-      .select({ id: user.id, handle: user.handle, name: user.name, image: user.image, role: clubMember.role })
+      .select({
+        id: user.id,
+        handle: user.handle,
+        name: user.name,
+        image: user.image,
+        role: clubMember.role,
+      })
       .from(clubMember)
       .innerJoin(user, eq(user.id, clubMember.userId))
       .where(eq(clubMember.clubId, summary.id))
       .orderBy(asc(clubMember.joinedAt));
     // Rooms are listed to everybody; their messages are for members only.
     const rooms = (
-      await this.conversationSelect().where(eq(conversation.clubId, summary.id)).orderBy(asc(conversation.opensAt))
+      await this.conversationSelect()
+        .where(eq(conversation.clubId, summary.id))
+        .orderBy(asc(conversation.opensAt))
     ).map((r) => this.toConversation(r));
     return { ...summary, members, rooms };
   }
@@ -197,12 +247,16 @@ export class CommunityService {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '') || 'club';
-    const [{ n }] = (await this.db.select({ n: count() }).from(club).where(sql`${club.slug} like ${base + '%'}`)) as [
-      { n: number },
-    ];
+    const [{ n }] = (await this.db
+      .select({ n: count() })
+      .from(club)
+      .where(sql`${club.slug} like ${base + '%'}`)) as [{ n: number }];
     const slug = n ? `${base}-${n + 1}` : base;
     return this.db.transaction(async (tx) => {
-      const [c] = await tx.insert(club).values({ slug, name: input.name, description: input.description, ownerId: userId }).returning();
+      const [c] = await tx
+        .insert(club)
+        .values({ slug, name: input.name, description: input.description, ownerId: userId })
+        .returning();
       await tx.insert(clubMember).values({ clubId: c!.id, userId, role: 'owner' });
       return { slug };
     });
@@ -218,7 +272,9 @@ export class CommunityService {
     const [c] = await this.db.select().from(club).where(eq(club.slug, slug));
     if (!c) throw new NotFoundException('Unknown club');
     if (c.ownerId === userId) throw new BadRequestException('The owner cannot leave the club');
-    await this.db.delete(clubMember).where(and(eq(clubMember.clubId, c.id), eq(clubMember.userId, userId)));
+    await this.db
+      .delete(clubMember)
+      .where(and(eq(clubMember.clubId, c.id), eq(clubMember.userId, userId)));
   }
 
   async createRoom(slug: string, userId: string, input: z.output<typeof createRoomSchema>) {
@@ -231,7 +287,15 @@ export class CommunityService {
     if (closesAt <= opensAt) throw new BadRequestException('closesAt must be after opensAt');
     const [room] = await this.db
       .insert(conversation)
-      .values({ kind: 'club_room', title: input.title, filmId: input.filmId, clubId: c.id, createdBy: userId, opensAt, closesAt })
+      .values({
+        kind: 'club_room',
+        title: input.title,
+        filmId: input.filmId,
+        clubId: c.id,
+        createdBy: userId,
+        opensAt,
+        closesAt,
+      })
       .returning();
     return { id: room!.id };
   }
@@ -239,7 +303,10 @@ export class CommunityService {
   /** Open or upcoming rooms of the clubs I belong to (home page and "À venir"). */
   async myRooms(userId: string): Promise<Conversation[]> {
     const rows = await this.conversationSelect()
-      .innerJoin(clubMember, and(eq(clubMember.clubId, conversation.clubId), eq(clubMember.userId, userId)))
+      .innerJoin(
+        clubMember,
+        and(eq(clubMember.clubId, conversation.clubId), eq(clubMember.userId, userId)),
+      )
       .where(sql`${conversation.closesAt} > now()`)
       .orderBy(asc(conversation.opensAt));
     return rows.map((r) => this.toConversation(r));

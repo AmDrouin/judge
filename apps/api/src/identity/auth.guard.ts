@@ -36,7 +36,8 @@ export const Roles = (...roles: Viewer['role'][]) => SetMetadata(REQUIRE_ROLE, r
 
 /** The signed-in member, or null for an anonymous visitor. */
 export const CurrentViewer = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest<RequestWithViewer>().viewer ?? null,
+  (_: unknown, ctx: ExecutionContext) =>
+    ctx.switchToHttp().getRequest<RequestWithViewer>().viewer ?? null,
 );
 
 /**
@@ -58,15 +59,27 @@ export class SessionGuard implements CanActivate {
       const result = await this.auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
       if (result) {
         const u = result.user as typeof result.user & { handle: string; role: Viewer['role'] };
-        req.viewer = { id: u.id, handle: u.handle, name: u.name, email: u.email, image: u.image ?? null, role: u.role };
+        req.viewer = {
+          id: u.id,
+          handle: u.handle,
+          name: u.name,
+          email: u.email,
+          image: u.image ?? null,
+          role: u.role,
+        };
       }
     }
 
     const targets = [ctx.getHandler(), ctx.getClass()];
-    const roles = this.reflector.getAllAndOverride<Viewer['role'][] | undefined>(REQUIRE_ROLE, targets);
-    const needsAuth = this.reflector.getAllAndOverride<boolean | undefined>(REQUIRE_AUTH, targets) || !!roles;
+    const roles = this.reflector.getAllAndOverride<Viewer['role'][] | undefined>(
+      REQUIRE_ROLE,
+      targets,
+    );
+    const needsAuth =
+      this.reflector.getAllAndOverride<boolean | undefined>(REQUIRE_AUTH, targets) || !!roles;
     if (needsAuth && !req.viewer) throw new UnauthorizedException('Sign in required');
-    if (roles && !roles.includes(req.viewer!.role)) throw new ForbiddenException('Insufficient role');
+    if (roles && !roles.includes(req.viewer!.role))
+      throw new ForbiddenException('Insufficient role');
     return true;
   }
 }

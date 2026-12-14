@@ -22,7 +22,10 @@ export class CatalogController {
   }
 
   @Get('films/:id')
-  film(@Param('id', ParseUUIDPipe) id: string, @CurrentViewer() viewer: Viewer | null): Promise<FilmDetail> {
+  film(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentViewer() viewer: Viewer | null,
+  ): Promise<FilmDetail> {
     return this.catalog.detail(id, viewer?.id ?? null);
   }
 

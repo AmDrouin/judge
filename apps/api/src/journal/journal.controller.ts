@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { journalEntry } from '@judge/db';
 import { createJournalEntrySchema, watchlistToggleSchema, type FeedPage } from '@judge/shared';
@@ -25,7 +36,10 @@ export class JournalController {
 
   /** Public "latest reviews" for anonymous visitors. */
   @Get('reviews/latest')
-  latest(@CurrentViewer() viewer: Viewer | null, @Query('cursor') cursor?: string): Promise<FeedPage> {
+  latest(
+    @CurrentViewer() viewer: Viewer | null,
+    @Query('cursor') cursor?: string,
+  ): Promise<FeedPage> {
     return listEntries(this.db, viewer?.id ?? null, undefined, { cursor, onlyReviews: true });
   }
 
@@ -35,7 +49,10 @@ export class JournalController {
     @CurrentViewer() viewer: Viewer | null,
     @Query('cursor') cursor?: string,
   ): Promise<FeedPage> {
-    return listEntries(this.db, viewer?.id ?? null, eq(journalEntry.filmId, id), { cursor, onlyReviews: true });
+    return listEntries(this.db, viewer?.id ?? null, eq(journalEntry.filmId, id), {
+      cursor,
+      onlyReviews: true,
+    });
   }
 
   @Post('journal')

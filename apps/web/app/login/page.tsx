@@ -4,7 +4,11 @@ import { PageTitle, Loading } from '@/components/ui';
 import { api } from '@/lib/api';
 import { LoginForm } from './login-form';
 
-const providersSchema = z.object({ emailPassword: z.boolean(), github: z.boolean(), google: z.boolean() });
+const providersSchema = z.object({
+  emailPassword: z.boolean(),
+  github: z.boolean(),
+  google: z.boolean(),
+});
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
@@ -18,6 +22,11 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
 }
 
 async function Providers({ searchParams }: Pick<PageProps<'/login'>, 'searchParams'>) {
-  const [providers, params] = await Promise.all([api('/v1/auth/providers', providersSchema), searchParams]);
-  return <LoginForm initialMode={params.mode === 'signup' ? 'signup' : 'signin'} providers={providers} />;
+  const [providers, params] = await Promise.all([
+    api('/v1/auth/providers', providersSchema),
+    searchParams,
+  ]);
+  return (
+    <LoginForm initialMode={params.mode === 'signup' ? 'signup' : 'signin'} providers={providers} />
+  );
 }

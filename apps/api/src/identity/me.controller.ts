@@ -51,8 +51,14 @@ export class MeController {
 
   @Patch('me')
   @Authenticated()
-  async update(@CurrentViewer() viewer: Viewer, @Body(new ZodPipe(updateMeSchema)) body: z.infer<typeof updateMeSchema>) {
-    await this.db.update(user).set({ ...body, updatedAt: new Date() }).where(eq(user.id, viewer.id));
+  async update(
+    @CurrentViewer() viewer: Viewer,
+    @Body(new ZodPipe(updateMeSchema)) body: z.infer<typeof updateMeSchema>,
+  ) {
+    await this.db
+      .update(user)
+      .set({ ...body, updatedAt: new Date() })
+      .where(eq(user.id, viewer.id));
     return this.me(viewer);
   }
 }

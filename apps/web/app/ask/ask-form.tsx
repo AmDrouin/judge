@@ -27,7 +27,9 @@ export function AskForm() {
         <div className="mt-10 space-y-6">
           <p className="leading-relaxed">{state.answer.answer}</p>
           <FilmList films={state.answer.films} />
-          <p className="text-xs text-muted">Moteur : {state.answer.engine === 'llm' ? 'modèle de langage' : 'recherche locale'}</p>
+          <p className="text-xs text-muted">
+            Moteur : {state.answer.engine === 'llm' ? 'modèle de langage' : 'recherche locale'}
+          </p>
         </div>
       )}
     </>

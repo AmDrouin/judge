@@ -7,7 +7,9 @@ import type { Env } from '../config/env.js';
 import { InjectDb, type Database } from '../database/database.module.js';
 import { localEmbedding } from './local-embedder.js';
 
-const embeddingsResponse = z.object({ data: z.array(z.object({ embedding: z.array(z.number()) })) });
+const embeddingsResponse = z.object({
+  data: z.array(z.object({ embedding: z.array(z.number()) })),
+});
 
 /**
  * Produces 256-dimension vectors. With EMBEDDINGS_BASE_URL set, it calls an
@@ -32,16 +34,24 @@ export class EmbeddingsService {
   async embed(weighted: [string, number][]): Promise<number[]> {
     const base = this.config.get('EMBEDDINGS_BASE_URL', { infer: true });
     if (!base) return localEmbedding(weighted);
-    const input = weighted.map(([t, w]) => Array.from({ length: Math.max(1, Math.round(w)) }, () => t).join(' ')).join('\n');
+    const input = weighted
+      .map(([t, w]) => Array.from({ length: Math.max(1, Math.round(w)) }, () => t).join(' '))
+      .join('\n');
     const res = await fetch(new URL('embeddings', base.endsWith('/') ? base : `${base}/`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: this.config.get('EMBEDDINGS_MODEL', { infer: true }), input, dimensions: EMBEDDING_DIMENSIONS }),
+      body: JSON.stringify({
+        model: this.config.get('EMBEDDINGS_MODEL', { infer: true }),
+        input,
+        dimensions: EMBEDDING_DIMENSIONS,
+      }),
     });
     if (!res.ok) throw new Error(`Embeddings server answered ${res.status}`);
     const vector = embeddingsResponse.parse(await res.json()).data[0]!.embedding;
     if (vector.length !== EMBEDDING_DIMENSIONS) {
-      throw new Error(`Model returned ${vector.length} dimensions, the column expects ${EMBEDDING_DIMENSIONS}`);
+      throw new Error(
+        `Model returned ${vector.length} dimensions, the column expects ${EMBEDDING_DIMENSIONS}`,
+      );
     }
     return vector;
   }
@@ -59,13 +69,28 @@ export class EmbeddingsService {
       [f.title, 2],
       [f.genres.join(' '), 3],
       [f.overview ?? '', 1],
-      [people.filter((p) => p.role === 'director').map((p) => p.name).join(' '), 2],
-      [people.filter((p) => p.role === 'cast').map((p) => p.name).join(' '), 1],
+      [
+        people
+          .filter((p) => p.role === 'director')
+          .map((p) => p.name)
+          .join(' '),
+        2,
+      ],
+      [
+        people
+          .filter((p) => p.role === 'cast')
+          .map((p) => p.name)
+          .join(' '),
+        1,
+      ],
     ]);
     await this.db
       .insert(filmEmbedding)
       .values({ filmId, model: this.model, embedding })
-      .onConflictDoUpdate({ target: filmEmbedding.filmId, set: { embedding, model: this.model, updatedAt: new Date() } });
+      .onConflictDoUpdate({
+        target: filmEmbedding.filmId,
+        set: { embedding, model: this.model, updatedAt: new Date() },
+      });
     this.logger.debug(`Embedded film ${f.title}`);
   }
 }

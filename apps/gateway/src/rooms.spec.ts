@@ -39,7 +39,8 @@ describe('RoomRegistry', () => {
     rooms.join(author, 'room', false);
     rooms.broadcastMessage(message('author', true));
 
-    const last = (c: { inbox: WsServerEvent[] }) => c.inbox.at(-1) as Extract<WsServerEvent, { type: 'message.created' }>;
+    const last = (c: { inbox: WsServerEvent[] }) =>
+      c.inbox.at(-1) as Extract<WsServerEvent, { type: 'message.created' }>;
     expect(last(seen).message.body).toBe('Ilse dies at the end');
     expect(last(notSeen).message).toMatchObject({ body: null, hidden: 'spoiler' });
     expect(last(author).message.body).toBe('Ilse dies at the end');

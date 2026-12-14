@@ -137,8 +137,7 @@ const films: FilmSeed[] = [
     year: 2024,
     runtime: 142,
     genres: ['Drame', 'Historique'],
-    overview:
-      "1962. Un phare breton, trois gardiens, et un hiver où la mer ne s'est jamais levée.",
+    overview: "1962. Un phare breton, trois gardiens, et un hiver où la mer ne s'est jamais levée.",
     director: 'Paul Verdier',
     cast: [
       ['Yanis Belkacem', 'Jean-Baptiste'],
@@ -254,8 +253,18 @@ const films: FilmSeed[] = [
 
 const members = [
   { handle: 'camille', name: 'Camille D.', email: 'demo@judge.local', bio: 'Compte de démo.' },
-  { handle: 'alice', name: 'Alice Martin', email: 'alice@judge.local', bio: 'Cinéphile du dimanche.' },
-  { handle: 'bruno', name: 'Bruno Lefèvre', email: 'bruno@judge.local', bio: 'SF, horreur, et rien d’autre.' },
+  {
+    handle: 'alice',
+    name: 'Alice Martin',
+    email: 'alice@judge.local',
+    bio: 'Cinéphile du dimanche.',
+  },
+  {
+    handle: 'bruno',
+    name: 'Bruno Lefèvre',
+    email: 'bruno@judge.local',
+    bio: 'SF, horreur, et rien d’autre.',
+  },
   { handle: 'chloe', name: 'Chloé Nguyen', email: 'chloe@judge.local', bio: 'Je note sévère.' },
   { handle: 'dimitri', name: 'Dimitri Roux', email: 'dimitri@judge.local', bio: null },
 ];
@@ -297,21 +306,33 @@ async function main() {
       title: f.title,
       overview: f.overview,
       releaseDate:
-        f.releaseInDays !== undefined ? isoDate(f.releaseInDays) : `${f.year}-${String((f.title.length % 12) + 1).padStart(2, '0')}-15`,
+        f.releaseInDays !== undefined
+          ? isoDate(f.releaseInDays)
+          : `${f.year}-${String((f.title.length % 12) + 1).padStart(2, '0')}-15`,
       runtimeMinutes: f.runtime,
       genres: f.genres,
     });
-    await db.insert(s.credit).values({ filmId: id, personId: personIds.get(f.director)!, role: 'director' });
+    await db
+      .insert(s.credit)
+      .values({ filmId: id, personId: personIds.get(f.director)!, role: 'director' });
     if (f.writer) {
-      await db.insert(s.credit).values({ filmId: id, personId: personIds.get(f.writer)!, role: 'writer' });
-    }
-    for (const [i, [name, character]] of f.cast.entries()) {
       await db
         .insert(s.credit)
-        .values({ filmId: id, personId: personIds.get(name)!, role: 'cast', character, billingOrder: i });
+        .values({ filmId: id, personId: personIds.get(f.writer)!, role: 'writer' });
+    }
+    for (const [i, [name, character]] of f.cast.entries()) {
+      await db.insert(s.credit).values({
+        filmId: id,
+        personId: personIds.get(name)!,
+        role: 'cast',
+        character,
+        billingOrder: i,
+      });
     }
     // Let the worker compute the embedding.
-    await db.insert(s.outboxEvent).values({ type: 'catalog.film_upserted', payload: { filmId: id } });
+    await db
+      .insert(s.outboxEvent)
+      .values({ type: 'catalog.film_upserted', payload: { filmId: id } });
   }
 
   // Members (Better Auth "credential" accounts)
@@ -331,7 +352,10 @@ async function main() {
   }
   const u = (handle: string) => userIds.get(handle)!;
   const f = (title: string) => filmIds.get(title)!;
-  await db.update(s.user).set({ role: 'admin' }).where(sql`handle = 'camille'`);
+  await db
+    .update(s.user)
+    .set({ role: 'admin' })
+    .where(sql`handle = 'camille'`);
 
   // Follows: camille follows everyone, others follow a few people.
   const follows: [string, string][] = [
@@ -344,24 +368,98 @@ async function main() {
     ['chloe', 'bruno'],
     ['dimitri', 'camille'],
   ];
-  await db.insert(s.follow).values(follows.map(([a, b]) => ({ followerId: u(a), followeeId: u(b) })));
+  await db
+    .insert(s.follow)
+    .values(follows.map(([a, b]) => ({ followerId: u(a), followeeId: u(b) })));
 
   // Journal entries [handle, film, daysAgo, rating, liked, review, spoilers]
   type Entry = [string, string, number, number | null, boolean, string | null, boolean];
   const entries: Entry[] = [
-    ['camille', 'Les Heures Ambrées', 40, 9, true, 'Le plan final dans la cabine de projection, je ne m’en remets pas.', false],
+    [
+      'camille',
+      'Les Heures Ambrées',
+      40,
+      9,
+      true,
+      'Le plan final dans la cabine de projection, je ne m’en remets pas.',
+      false,
+    ],
     ['camille', 'Orbite Basse', 20, 8, true, null, false],
     ['camille', 'Sel', 12, 7, false, 'Beau, mais trop long dans son dernier tiers.', false],
-    ['alice', 'Les Heures Ambrées', 30, 10, true, 'Chef-d’œuvre. Les lettres étaient écrites par Mme Ricard elle-même, quelle révélation.', true],
-    ['alice', 'Tout Va Très Bien', 8, 7, true, 'J’ai ri du début à la fin, la grand-mère vole le film.', false],
-    ['alice', 'Le Grand Calme', 3, 9, true, 'Quatre-vingt-dix minutes de silence qui en disent plus que tous les dialogues de l’année.', false],
-    ['bruno', 'Fréquence Fantôme', 15, 8, true, 'La voix, c’était lui depuis le début : tout s’éclaire au second visionnage.', true],
-    ['bruno', 'Orbite Basse', 6, 9, true, 'La meilleure SF française depuis longtemps. Le son de la station, wow.', false],
-    ['bruno', 'Néon Mirage', 2, 6, false, 'Belle direction artistique, scénario en pilote automatique.', false],
-    ['chloe', 'Orbite Basse', 9, 5, false, 'Ilse meurt pour rien à la fin, je trouve ça lâche.', true],
+    [
+      'alice',
+      'Les Heures Ambrées',
+      30,
+      10,
+      true,
+      'Chef-d’œuvre. Les lettres étaient écrites par Mme Ricard elle-même, quelle révélation.',
+      true,
+    ],
+    [
+      'alice',
+      'Tout Va Très Bien',
+      8,
+      7,
+      true,
+      'J’ai ri du début à la fin, la grand-mère vole le film.',
+      false,
+    ],
+    [
+      'alice',
+      'Le Grand Calme',
+      3,
+      9,
+      true,
+      'Quatre-vingt-dix minutes de silence qui en disent plus que tous les dialogues de l’année.',
+      false,
+    ],
+    [
+      'bruno',
+      'Fréquence Fantôme',
+      15,
+      8,
+      true,
+      'La voix, c’était lui depuis le début : tout s’éclaire au second visionnage.',
+      true,
+    ],
+    [
+      'bruno',
+      'Orbite Basse',
+      6,
+      9,
+      true,
+      'La meilleure SF française depuis longtemps. Le son de la station, wow.',
+      false,
+    ],
+    [
+      'bruno',
+      'Néon Mirage',
+      2,
+      6,
+      false,
+      'Belle direction artistique, scénario en pilote automatique.',
+      false,
+    ],
+    [
+      'chloe',
+      'Orbite Basse',
+      9,
+      5,
+      false,
+      'Ilse meurt pour rien à la fin, je trouve ça lâche.',
+      true,
+    ],
     ['chloe', 'La Méthode Kessler', 4, 7, false, 'Marc Delorme est impérial.', false],
     ['chloe', 'Contre-Champ', 1, 8, true, null, false],
-    ['dimitri', 'Petites Lumières', 5, 8, true, 'Vu avec mes enfants, tout le monde a pleuré.', false],
+    [
+      'dimitri',
+      'Petites Lumières',
+      5,
+      8,
+      true,
+      'Vu avec mes enfants, tout le monde a pleuré.',
+      false,
+    ],
   ];
   for (const [handle, title, daysAgo, rating, liked, review, spoilers] of entries) {
     const createdAt = new Date(Date.now() - daysAgo * DAY);
@@ -398,7 +496,9 @@ async function main() {
     ['camille', 'Orbite Basse II'],
     ['alice', 'Orbite Basse II'],
   ] as const) {
-    await db.insert(s.userFilmState).values({ userId: u(handle), filmId: f(title), inWatchlist: true });
+    await db
+      .insert(s.userFilmState)
+      .values({ userId: u(handle), filmId: f(title), inWatchlist: true });
   }
 
   // A ciné-club with a room open right now and one scheduled next week.
@@ -430,9 +530,22 @@ async function main() {
     })
     .returning();
   await db.insert(s.message).values([
-    { conversationId: room!.id, authorId: u('bruno'), body: 'Bienvenue ! On commence par vos premières impressions ?' },
-    { conversationId: room!.id, authorId: u('chloe'), body: 'Le sacrifice d’Ilse à la fin m’a laissée froide.', containsSpoilers: true },
-    { conversationId: room!.id, authorId: u('alice'), body: 'Le travail sur le son est incroyable, même sans spoiler.' },
+    {
+      conversationId: room!.id,
+      authorId: u('bruno'),
+      body: 'Bienvenue ! On commence par vos premières impressions ?',
+    },
+    {
+      conversationId: room!.id,
+      authorId: u('chloe'),
+      body: 'Le sacrifice d’Ilse à la fin m’a laissée froide.',
+      containsSpoilers: true,
+    },
+    {
+      conversationId: room!.id,
+      authorId: u('alice'),
+      body: 'Le travail sur le son est incroyable, même sans spoiler.',
+    },
   ]);
   await db.insert(s.conversation).values({
     kind: 'club_room',
@@ -455,8 +568,17 @@ async function main() {
     })
     .returning();
   await db.insert(s.message).values([
-    { conversationId: thread!.id, authorId: u('alice'), body: 'Pour moi c’est évident : Madame Ricard.', containsSpoilers: true },
-    { conversationId: thread!.id, authorId: u('camille'), body: 'Je pensais au premier projectionniste, avant la scène de la cave.' },
+    {
+      conversationId: thread!.id,
+      authorId: u('alice'),
+      body: 'Pour moi c’est évident : Madame Ricard.',
+      containsSpoilers: true,
+    },
+    {
+      conversationId: thread!.id,
+      authorId: u('camille'),
+      body: 'Je pensais au premier projectionniste, avant la scène de la cave.',
+    },
   ]);
 
   console.log(

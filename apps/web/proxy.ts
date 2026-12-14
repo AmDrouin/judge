@@ -7,7 +7,10 @@ import { NextResponse, type NextRequest } from 'next/server';
  * at build time: the same image must work with any API_URL.
  */
 export function proxy(request: NextRequest) {
-  const target = new URL(request.nextUrl.pathname + request.nextUrl.search, process.env.API_URL ?? 'http://localhost:3000');
+  const target = new URL(
+    request.nextUrl.pathname + request.nextUrl.search,
+    process.env.API_URL ?? 'http://localhost:3000',
+  );
   return NextResponse.rewrite(target);
 }
 

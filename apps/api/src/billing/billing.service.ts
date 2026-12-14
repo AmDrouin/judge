@@ -33,10 +33,15 @@ export class BillingService {
     await this.db
       .insert(entitlement)
       .values({ userId, feature, source, expiresAt })
-      .onConflictDoUpdate({ target: [entitlement.userId, entitlement.feature], set: { expiresAt, source } });
+      .onConflictDoUpdate({
+        target: [entitlement.userId, entitlement.feature],
+        set: { expiresAt, source },
+      });
   }
 
   async revoke(userId: string, feature: string = PLUS) {
-    await this.db.delete(entitlement).where(and(eq(entitlement.userId, userId), eq(entitlement.feature, feature)));
+    await this.db
+      .delete(entitlement)
+      .where(and(eq(entitlement.userId, userId), eq(entitlement.feature, feature)));
   }
 }

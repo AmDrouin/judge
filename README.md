@@ -1,5 +1,7 @@
 # Judge
 
+> **Experiment:** the branch `experiment/full-build` contains a complete build of the roadmap, to preview the finished app. See [docs/full-build.md](docs/full-build.md).
+
 [Français](README.fr.md)
 
 A social network for film lovers: write reviews, keep a diary of the films you've watched, and talk about them with friends and film clubs. Judge also follows upcoming releases, showing each film's production stage (announced, shooting, post-production, release, streaming) and sending alerts when something changes.

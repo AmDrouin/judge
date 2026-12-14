@@ -1,4 +1,14 @@
-import { Controller, Delete, Get, HttpCode, NotFoundException, Param, Put, Query, BadRequestException } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  NotFoundException,
+  Param,
+  Put,
+  Query,
+  BadRequestException,
+} from '@nestjs/common';
 import { and, count, eq, sql } from 'drizzle-orm';
 import { follow, journalEntry, user, userFilmState, film } from '@judge/db';
 import type { FeedPage, Profile } from '@judge/shared';
@@ -13,15 +23,27 @@ export class SocialController {
   constructor(@InjectDb() private readonly db: Database) {}
 
   @Get(':handle')
-  async profile(@Param('handle') handle: string, @CurrentViewer() viewer: Viewer | null): Promise<Profile> {
+  async profile(
+    @Param('handle') handle: string,
+    @CurrentViewer() viewer: Viewer | null,
+  ): Promise<Profile> {
     const u = await this.findOr404(handle);
     const [[films], [reviews], [followers], [following], [viewerFollow]] = await Promise.all([
-      this.db.select({ n: count() }).from(userFilmState).where(and(eq(userFilmState.userId, u.id), sql`${userFilmState.watchCount} > 0`)),
-      this.db.select({ n: count() }).from(journalEntry).where(and(eq(journalEntry.userId, u.id), sql`${journalEntry.review} is not null`)),
+      this.db
+        .select({ n: count() })
+        .from(userFilmState)
+        .where(and(eq(userFilmState.userId, u.id), sql`${userFilmState.watchCount} > 0`)),
+      this.db
+        .select({ n: count() })
+        .from(journalEntry)
+        .where(and(eq(journalEntry.userId, u.id), sql`${journalEntry.review} is not null`)),
       this.db.select({ n: count() }).from(follow).where(eq(follow.followeeId, u.id)),
       this.db.select({ n: count() }).from(follow).where(eq(follow.followerId, u.id)),
       viewer
-        ? this.db.select({ n: count() }).from(follow).where(and(eq(follow.followerId, viewer.id), eq(follow.followeeId, u.id)))
+        ? this.db
+            .select({ n: count() })
+            .from(follow)
+            .where(and(eq(follow.followerId, viewer.id), eq(follow.followeeId, u.id)))
         : Promise.resolve([{ n: 0 }]),
     ]);
     return {
@@ -30,7 +52,12 @@ export class SocialController {
       name: u.name,
       image: u.image,
       bio: u.bio,
-      stats: { films: films!.n, reviews: reviews!.n, followers: followers!.n, following: following!.n },
+      stats: {
+        films: films!.n,
+        reviews: reviews!.n,
+        followers: followers!.n,
+        following: following!.n,
+      },
       viewerFollows: (viewerFollow?.n ?? 0) > 0,
       isViewer: viewer?.id === u.id,
     };
@@ -50,7 +77,13 @@ export class SocialController {
   async watchlist(@Param('handle') handle: string) {
     const u = await this.findOr404(handle);
     return this.db
-      .select({ id: film.id, title: film.title, releaseDate: film.releaseDate, posterUrl: film.posterUrl, genres: film.genres })
+      .select({
+        id: film.id,
+        title: film.title,
+        releaseDate: film.releaseDate,
+        posterUrl: film.posterUrl,
+        genres: film.genres,
+      })
       .from(userFilmState)
       .innerJoin(film, eq(film.id, userFilmState.filmId))
       .where(and(eq(userFilmState.userId, u.id), eq(userFilmState.inWatchlist, true)))
@@ -69,7 +102,8 @@ export class SocialController {
         .values({ followerId: viewer.id, followeeId: u.id })
         .onConflictDoNothing()
         .returning();
-      if (inserted.length) await enqueue(tx, 'social.followed', { followerId: viewer.id, followeeId: u.id });
+      if (inserted.length)
+        await enqueue(tx, 'social.followed', { followerId: viewer.id, followeeId: u.id });
     });
   }
 
@@ -78,7 +112,9 @@ export class SocialController {
   @HttpCode(204)
   async unfollow(@Param('handle') handle: string, @CurrentViewer() viewer: Viewer) {
     const u = await this.findOr404(handle);
-    await this.db.delete(follow).where(and(eq(follow.followerId, viewer.id), eq(follow.followeeId, u.id)));
+    await this.db
+      .delete(follow)
+      .where(and(eq(follow.followerId, viewer.id), eq(follow.followeeId, u.id)));
   }
 
   private async findOr404(handle: string) {
