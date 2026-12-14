@@ -11,7 +11,8 @@ A social network for film lovers: write reviews, keep a diary of the films you'v
 A modular monolith in a TypeScript monorepo, managed with pnpm and Turborepo: a NestJS API and a Next.js web app, backed by PostgreSQL, deployed on Kubernetes.
 
 ```
-apps/              API (NestJS) and web app (Next.js) — coming in Phase 0
+apps/api/          API (NestJS)
+apps/web/          Web app (Next.js, installable PWA)
 packages/shared/   Code shared between apps: types and validation schemas
 docs/adr/          Architecture decision records
 docs/journal.md    Learning journal
@@ -28,6 +29,12 @@ git clone https://github.com/AmDrouin/judge.git
 cd judge
 pnpm install
 pnpm build
+```
+
+Run the API and the web app together (API on port 3000, web app on http://localhost:3001):
+
+```bash
+pnpm dev
 ```
 
 ## Contributing
