@@ -9,7 +9,7 @@ export function AskForm() {
   const [state, action, pending] = useActionState(ask, null);
   return (
     <>
-      <form action={action} className="space-y-3">
+      <form action={action} className="max-w-xl space-y-3">
         <textarea
           name="question"
           required

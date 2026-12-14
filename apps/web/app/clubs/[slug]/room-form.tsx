@@ -16,7 +16,7 @@ export function RoomForm({ slug, films }: { slug: string; films: FilmSummary[] }
   const [state, action, pending] = useActionState(createRoom, null);
   const [tz] = useState(browserOffset);
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="max-w-xl space-y-3">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="tz" value={tz} />
       <select name="filmId" required className={inputClass}>

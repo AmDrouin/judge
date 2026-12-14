@@ -41,7 +41,7 @@ export function EntryForm({ filmId, today }: { filmId: string; today: string }) 
   const [rating, setRating] = useState(0);
 
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} className="max-w-xl space-y-6">
       <input type="hidden" name="filmId" value={filmId} />
       <input type="hidden" name="rating" value={rating} />
       <label className="block">

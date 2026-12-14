@@ -41,7 +41,7 @@ async function Club({ params }: Pick<PageProps<'/clubs/[slug]'>, 'params'>) {
 
       <Section title="Séances">
         {club.rooms.length ? (
-          <ul className="space-y-3">
+          <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
             {club.rooms.map((r) => (
               <li key={r.id}>
                 <Link

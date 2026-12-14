@@ -23,11 +23,14 @@ function hash(text: string) {
 export function Poster({
   film,
   size = 'md',
+  className = '',
 }: {
   film: Pick<FilmSummary, 'title' | 'posterUrl' | 'releaseDate'>;
   size?: 'sm' | 'md' | 'lg';
+  /** Extra classes, e.g. `lg:w-full` to fill a grid cell. */
+  className?: string;
 }) {
-  const width = { sm: 'w-16', md: 'w-28', lg: 'w-44' }[size];
+  const width = `${{ sm: 'w-16', md: 'w-28', lg: 'w-44' }[size]} ${className}`;
   if (film.posterUrl) {
     return (
       <img

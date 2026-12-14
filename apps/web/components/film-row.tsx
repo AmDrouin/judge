@@ -3,13 +3,13 @@ import type { FilmSummary } from '@judge/shared';
 import { year } from '@/lib/format';
 import { Poster } from './poster';
 
-/** Horizontal scroller of posters. */
+/** Posters: horizontal scroller on phones, grid on desktop. */
 export function FilmRow({ films }: { films: FilmSummary[] }) {
   return (
-    <div className="-mx-6 flex gap-4 overflow-x-auto px-6 pb-2">
+    <div className="-mx-6 flex gap-4 overflow-x-auto px-6 pb-2 lg:mx-0 lg:grid lg:gap-6 lg:overflow-visible lg:grid-cols-5 lg:px-0 xl:grid-cols-6">
       {films.map((f) => (
-        <Link key={f.id} href={`/films/${f.id}`} className="w-28 shrink-0">
-          <Poster film={f} />
+        <Link key={f.id} href={`/films/${f.id}`} className="w-28 shrink-0 lg:w-auto">
+          <Poster film={f} className="lg:w-full" />
           <p className="mt-2 truncate text-sm">{f.title}</p>
           <p className="text-xs text-muted">{year(f.releaseDate)}</p>
         </Link>
@@ -20,7 +20,7 @@ export function FilmRow({ films }: { films: FilmSummary[] }) {
 
 export function FilmList({ films }: { films: (FilmSummary & { extra?: string })[] }) {
   return (
-    <ul className="space-y-5">
+    <ul className="space-y-5 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-6 lg:space-y-0">
       {films.map((f) => (
         <li key={f.id}>
           <Link href={`/films/${f.id}`} className="flex items-center gap-4">

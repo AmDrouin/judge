@@ -7,7 +7,7 @@ import { buttonClass, inputClass } from '@/components/ui';
 export function CreateClubForm() {
   const [state, action, pending] = useActionState(createClub, null);
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="max-w-xl space-y-3">
       <input
         name="name"
         required

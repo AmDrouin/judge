@@ -22,7 +22,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="fr" className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}>
       <body className="min-h-dvh bg-bg font-sans text-text">
-        <main className="mx-auto max-w-xl px-6 pt-12 pb-32">{children}</main>
+        {/* Phone: one centred column, pill bar at the bottom. Desktop (lg, 1024 px+):
+            sidebar on the left, wider content. */}
+        <div className="lg:pl-64">
+          <main className="mx-auto max-w-xl px-6 pt-12 pb-32 lg:max-w-5xl lg:px-12 lg:pb-16">
+            {children}
+          </main>
+        </div>
         <Suspense fallback={<NavBar pathname={null} />}>
           <Nav />
         </Suspense>

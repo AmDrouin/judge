@@ -45,6 +45,12 @@ Tests: `pnpm test` (unit), `pnpm test:e2e` (API against the real database).
 | ---------------------------- | ---------------------------- | ---------------------------- | -------------------------------- |
 | ![](screenshots/02-home.png) | ![](screenshots/04-film.png) | ![](screenshots/10-room.png) | ![](screenshots/07-upcoming.png) |
 
+Desktop (1024 px and up: sidebar, grids, two-column film page):
+
+| Home                           | Film                           | Upcoming                           |
+| ------------------------------ | ------------------------------ | ---------------------------------- |
+| ![](screenshots/desk-home.png) | ![](screenshots/desk-film.png) | ![](screenshots/desk-upcoming.png) |
+
 More in [`docs/screenshots`](screenshots).
 
 ## What is built

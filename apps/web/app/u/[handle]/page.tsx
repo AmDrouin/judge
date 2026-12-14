@@ -74,7 +74,7 @@ async function Profile({ params }: Pick<PageProps<'/u/[handle]'>, 'params'>) {
 
       <Section title="Journal">
         {entries.items.length ? (
-          <div className="space-y-8">
+          <div className="space-y-8 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:gap-y-10 lg:space-y-0">
             {entries.items.map((e) => (
               <EntryCard key={e.id} entry={e} />
             ))}

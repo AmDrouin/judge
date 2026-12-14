@@ -23,7 +23,7 @@ async function List() {
   if (!items.length) return <Empty>Rien de neuf.</Empty>;
   return (
     <>
-      <ul className="space-y-3">
+      <ul className="max-w-2xl space-y-3">
         {items.map((n) => (
           <li
             key={n.id}

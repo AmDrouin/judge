@@ -33,7 +33,7 @@ async function Upcoming() {
     <>
       {scheduled.length > 0 && (
         <Section title="Mes séances">
-          <ul className="space-y-3">
+          <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
             {scheduled.map((r) => (
               <li key={r.id} className="rounded-2xl bg-surface px-5 py-4">
                 <p className="font-medium">{r.title}</p>
@@ -45,7 +45,7 @@ async function Upcoming() {
       )}
       <Section title="Sorties">
         {films.length ? (
-          <ul className="space-y-6">
+          <ul className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-8 lg:space-y-0">
             {films.map((f) => {
               const days = daysUntil(f.releaseDate!);
               return (

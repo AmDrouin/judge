@@ -21,7 +21,7 @@ async function Clubs() {
   const [clubs, viewer] = await Promise.all([api('/v1/clubs', z.array(clubSchema)), getViewer()]);
   return (
     <>
-      <ul className="space-y-4">
+      <ul className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
         {clubs.map((c) => (
           <li key={c.id}>
             <Link href={`/clubs/${c.slug}`} className="block rounded-3xl bg-surface px-6 py-5">

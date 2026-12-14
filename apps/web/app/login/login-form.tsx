@@ -60,7 +60,7 @@ export function LoginForm({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-xl space-y-6">
       <div className="flex gap-2">
         {(['signin', 'signup'] as const).map((m) => (
           <button

@@ -10,7 +10,7 @@ export default function SearchPage({ searchParams }: PageProps<'/search'>) {
   return (
     <>
       <PageTitle>Recherche</PageTitle>
-      <form action="/search" className="sticky top-4 z-10">
+      <form action="/search" className="sticky top-4 z-10 max-w-2xl">
         <Suspense
           fallback={
             <input

@@ -53,7 +53,7 @@ async function Add({ searchParams }: Pick<PageProps<'/add'>, 'searchParams'>) {
   const films = await api(`/v1/films?q=${encodeURIComponent(q)}`, z.array(filmSummarySchema));
   return (
     <>
-      <form action="/add" className="mb-8">
+      <form action="/add" className="mb-8 max-w-xl">
         <input
           name="q"
           defaultValue={q}
@@ -62,7 +62,7 @@ async function Add({ searchParams }: Pick<PageProps<'/add'>, 'searchParams'>) {
           autoFocus
         />
       </form>
-      <ul className="space-y-4">
+      <ul className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
         {films.map((f) => (
           <li key={f.id}>
             <Link href={`/add?film=${f.id}`} className="flex items-center gap-4">

@@ -62,7 +62,7 @@ async function Home() {
 
       {openRooms.length > 0 && (
         <Section title="Salons ouverts">
-          <ul className="space-y-3">
+          <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
             {openRooms.map((r) => (
               <li key={r.id}>
                 <Link
@@ -90,13 +90,13 @@ async function Home() {
             </Link>
           }
         >
-          <FilmRow films={recos} />
+          <FilmRow films={recos.slice(0, 6)} />
         </Section>
       )}
 
       <Section title="Ton fil">
         {feed.items.length ? (
-          <div className="space-y-8">
+          <div className="space-y-8 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:gap-y-10 lg:space-y-0">
             {feed.items.map((e) => (
               <EntryCard key={e.id} entry={e} />
             ))}
@@ -128,7 +128,7 @@ async function Welcome() {
       </div>
       <p className="mt-4 text-xs text-muted">Démo : demo@judge.local / judge-demo</p>
       <Section title="Dernières critiques">
-        <div className="space-y-8">
+        <div className="space-y-8 lg:grid lg:grid-cols-2 lg:gap-x-12 lg:gap-y-10 lg:space-y-0">
           {latest.items.map((e) => (
             <EntryCard key={e.id} entry={e} />
           ))}
