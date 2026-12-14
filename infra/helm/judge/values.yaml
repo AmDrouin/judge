@@ -1,0 +1,66 @@
+# Image tag = commit SHA pushed by CI (.github/workflows/ci.yml). Argo CD
+# Image Updater, or a commit that bumps this value, rolls out a new version.
+image:
+  registry: ghcr.io/amdrouin
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Public URL of the web app (cookies, OAuth callbacks, WebSocket origin).
+publicUrl: http://judge.localhost
+
+ingress:
+  enabled: true
+  className: traefik # k3d/k3s default
+  host: judge.localhost
+  tls: false # set to a secret name in a real cluster (cert-manager)
+  tlsSecretName: judge-tls
+
+# Secrets are never written in values. Create them out of band, e.g.:
+#   kubectl create secret generic judge-secrets \
+#     --from-literal=DATABASE_URL=postgres://judge:judge@judge-postgres:5432/judge \
+#     --from-literal=BETTER_AUTH_SECRET=$(openssl rand -hex 32)
+# (Sealed Secrets / External Secrets in production.) Optional keys:
+# GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, TMDB_API_TOKEN, LLM_BASE_URL.
+existingSecret: judge-secrets
+
+components:
+  api:
+    replicas: 2
+    port: 3000
+    probes: { liveness: /health, readiness: /ready }
+    resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 512Mi } }
+  worker:
+    replicas: 1
+    port: 9464
+    probes: { liveness: /health, readiness: /health }
+    resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 384Mi } }
+  gateway:
+    replicas: 2
+    port: 3002
+    probes: { liveness: /health, readiness: /health }
+    resources: { requests: { cpu: 50m, memory: 96Mi }, limits: { memory: 256Mi } }
+  web:
+    replicas: 2
+    port: 3001
+    probes: { liveness: /offline, readiness: /offline }
+    resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 512Mi } }
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+# In-cluster PostgreSQL + pgvector for a local k3d cluster. In production,
+# disable it and point DATABASE_URL at a managed instance or CloudNativePG.
+postgres:
+  enabled: true
+  image: pgvector/pgvector:pg17
+  storage: 2Gi
+  user: judge
+  password: judge
+  database: judge
+
+# Creates a ServiceMonitor per component (needs the Prometheus Operator).
+serviceMonitor:
+  enabled: false

@@ -12,7 +12,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @judge/db db:generate",
+    "db:migrate": "pnpm --filter @judge/db db:migrate",
+    "db:seed": "pnpm --filter @judge/db db:seed",
+    "test:e2e": "pnpm --filter @judge/api test:e2e",
+    "stack:up": "docker compose --profile app up -d --build --wait",
+    "stack:down": "docker compose --profile app --profile observability down"
   },
   "devDependencies": {
     "prettier": "^3.10.1",
