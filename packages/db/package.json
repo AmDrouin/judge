@@ -27,5 +27,9 @@
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.16",
     "typescript": "catalog:"
-  }
+  },
+  "files": [
+    "dist",
+    "drizzle"
+  ]
 }

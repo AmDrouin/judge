@@ -1,3 +1,22 @@
+# Local stack.
+#   pnpm db:up                         → PostgreSQL + pgvector only (for `pnpm dev`)
+#   docker compose --profile app up    → the whole app in containers
+#   add --profile observability        → Prometheus (:9090) + Grafana (:3003)
+x-app: &app
+  build: &build
+    context: .
+    args:
+      NODE_IMAGE: ${NODE_IMAGE:-node:24.13.0-alpine}
+  profiles: [app]
+  restart: unless-stopped
+
+x-env: &env
+  DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  NODE_ENV: production
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-compose-only-secret-not-for-real-use-0123456789}
+  BETTER_AUTH_URL: http://localhost:3001
+  WEB_ORIGIN: http://localhost:3001
+
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -14,6 +33,71 @@ services:
       retries: 15
     volumes:
       - pg_data:/var/lib/postgresql/data
+
+  migrate:
+    <<: *app
+    build: { <<: *build, target: migrate }
+    restart: 'no'
+    environment: *env
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *app
+    build: { <<: *build, target: api }
+    environment:
+      <<: *env
+      TMDB_API_TOKEN: ${TMDB_API_TOKEN:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      ALLOW_DEV_CHECKOUT: 'true'
+    ports: ['3000:3000']
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/ready']
+      interval: 5s
+      retries: 10
+
+  worker:
+    <<: *app
+    build: { <<: *build, target: worker }
+    environment: *env
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  gateway:
+    <<: *app
+    build: { <<: *build, target: gateway }
+    environment:
+      <<: *env
+      API_URL: http://api:3000
+    ports: ['3002:3002']
+    depends_on: { api: { condition: service_healthy } }
+
+  web:
+    <<: *app
+    build: { <<: *build, target: web }
+    environment:
+      API_URL: http://api:3000
+      GATEWAY_PUBLIC_URL: ws://localhost:3002/ws
+    ports: ['3001:3001']
+    depends_on: { api: { condition: service_healthy } }
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [observability]
+    volumes: ['./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro']
+    ports: ['9090:9090']
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    profiles: [observability]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - './infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro'
+      - './infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro'
+    ports: ['3003:3000']
 
 volumes:
   pg_data:

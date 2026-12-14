@@ -1,8 +1,6 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
-const apiUrl = process.env.API_URL ?? 'http://localhost:3000';
-
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -20,11 +18,6 @@ const nextConfig: NextConfig = {
         as: '*.css',
       },
     },
-  },
-  // The browser only knows this origin: Better Auth (and its cookies) live
-  // behind /auth, proxied to the API. No CORS needed.
-  async rewrites() {
-    return [{ source: '/auth/:path*', destination: `${apiUrl}/auth/:path*` }];
   },
 };
 

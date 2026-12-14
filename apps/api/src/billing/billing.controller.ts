@@ -16,7 +16,10 @@ export class BillingController {
   @Post('dev-checkout')
   @HttpCode(204)
   async devCheckout(@CurrentViewer() viewer: Viewer) {
-    if (this.config.get('NODE_ENV', { infer: true }) === 'production') {
+    if (
+      this.config.get('NODE_ENV', { infer: true }) === 'production' &&
+      !this.config.get('ALLOW_DEV_CHECKOUT', { infer: true })
+    ) {
       throw new ForbiddenException('Payments are not wired yet');
     }
     await this.billing.grant(viewer.id, 'dev-checkout');

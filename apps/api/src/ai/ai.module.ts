@@ -2,13 +2,12 @@ import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/catalog.module.js';
 import { AgentService } from './agent.service.js';
 import { AiController } from './ai.controller.js';
-import { EmbeddingsService } from './embeddings.service.js';
+import { EmbeddingsModule } from './embeddings.module.js';
 import { RecommendationsService } from './recommendations.service.js';
 
 @Module({
-  imports: [CatalogModule],
+  imports: [CatalogModule, EmbeddingsModule],
   controllers: [AiController],
-  providers: [EmbeddingsService, RecommendationsService, AgentService],
-  exports: [EmbeddingsService],
+  providers: [RecommendationsService, AgentService],
 })
 export class AiModule {}

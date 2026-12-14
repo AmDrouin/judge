@@ -38,6 +38,10 @@ const envSchema = z.object({
   // Runs the outbox worker inside the API process (handy in dev). In
   // Kubernetes the worker runs as its own Deployment (`node dist/worker.js`).
   RUN_WORKER: booleanString,
+
+  // Lets the stub checkout grant Judge+ for free even with NODE_ENV=production
+  // (local Docker demo). Never set it on a real deployment.
+  ALLOW_DEV_CHECKOUT: booleanString,
 }).refine(
   (env) => env.NODE_ENV !== 'production' || !env.BETTER_AUTH_SECRET.startsWith('dev-only'),
   { message: 'BETTER_AUTH_SECRET must be set in production', path: ['BETTER_AUTH_SECRET'] },

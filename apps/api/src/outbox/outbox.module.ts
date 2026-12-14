@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AiModule } from '../ai/ai.module.js';
+import { EmbeddingsModule } from '../ai/embeddings.module.js';
 import { OutboxWorker } from './outbox.worker.js';
 
-@Module({ imports: [AiModule], providers: [OutboxWorker], exports: [OutboxWorker] })
+@Module({ imports: [EmbeddingsModule], providers: [OutboxWorker], exports: [OutboxWorker] })
 export class OutboxModule {}
