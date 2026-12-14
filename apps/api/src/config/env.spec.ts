@@ -23,3 +23,22 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ NODE_ENV: 'prod' })).toThrow();
   });
 });
+
+describe('validateEnv in production', () => {
+  it('rejects the development auth secret', () => {
+    expect(() => validateEnv({ NODE_ENV: 'production' })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it('accepts a real secret', () => {
+    const env = validateEnv({ NODE_ENV: 'production', BETTER_AUTH_SECRET: 'x'.repeat(40) });
+    expect(env.NODE_ENV).toBe('production');
+  });
+});
+
+describe('validateEnv optional values', () => {
+  it('treats empty strings as unset', () => {
+    const env = validateEnv({ LLM_BASE_URL: '', GITHUB_CLIENT_ID: '' });
+    expect(env.LLM_BASE_URL).toBeUndefined();
+    expect(env.GITHUB_CLIENT_ID).toBeUndefined();
+  });
+});
