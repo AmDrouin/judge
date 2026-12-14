@@ -13,15 +13,18 @@ const links = [
 
 /** Floating pill navigation (mockup v1): the active tab is marked with a dot. */
 export function Nav() {
-  const pathname = usePathname();
+  return <NavBar pathname={usePathname()} />;
+}
 
+/** The bar itself; `pathname` is null in the prerendered shell (no active tab yet). */
+export function NavBar({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Main"
       className="fixed bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-full bg-surface/90 px-4 py-3 shadow-lg backdrop-blur"
     >
       {links.map((link) => {
-        const active = pathname === link.href;
+        const active = pathname !== null && (link.href === '/' ? pathname === '/' : pathname.startsWith(link.href));
         if ('primary' in link) {
           return (
             <NavLink
